@@ -67,16 +67,31 @@ class mutate {
      * @return array[] with the keys program, line, kind, from and to
      */
     public static function mutants(array $program, array $inputs, int $count, int $seed): array {
+        return self::analyse($program, $inputs, $count, $seed)['mutants'];
+    }
+
+    /**
+     * The mutants of mutants() and the variants that differ from the program on no probe.
+     *
+     * @param array $program from tl::parse()
+     * @param array $inputs of objects with min and max
+     * @param int $count
+     * @param int $seed
+     * @return array with the keys mutants and equivalent, items as variants()
+     */
+    public static function analyse(array $program, array $inputs, int $count, int $seed): array {
         $tries = self::probes($program, $inputs, $seed);
         $expected = array_map(fn($args) => tl::run($program, $args), $tries);
         $alive = [];
+        $equivalent = [];
         foreach (self::variants($program) as $mutant) {
             foreach ($tries as $i => $args) {
                 if (tl::run($mutant['program'], $args) !== $expected[$i]) {
                     $alive[] = $mutant;
-                    break;
+                    continue 2;
                 }
             }
+            $equivalent[] = $mutant;
         }
         $order = array_keys($alive);
         $prng = new prng($seed);
@@ -86,7 +101,7 @@ class mutate {
         }
         $chosen = array_slice($order, 0, $count);
         sort($chosen);
-        return array_map(fn($i) => $alive[$i], $chosen);
+        return ['mutants' => array_map(fn($i) => $alive[$i], $chosen), 'equivalent' => $equivalent];
     }
 
     /**

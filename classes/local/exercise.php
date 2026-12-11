@@ -33,11 +33,13 @@ namespace qtype_testlab\local;
  */
 class exercise {
     /** The kinds of check. */
-    public const CHECKS = ['jest_suite', 'jest_impl', 'design_bva', 'design_table', 'design_pairwise', 'mutation_kill'];
+    public const CHECKS = ['jest_suite', 'jest_impl', 'design_bva', 'design_table', 'design_pairwise', 'mutation_kill',
+        'coverage'];
 
-    /** The checks of test design and the kind of task each one needs. */
+    /** The checks graded here, without a runner, and the kind of task each one needs. */
     public const DESIGN_CHECKS = [
         'design_bva' => 'bva', 'design_table' => 'table', 'design_pairwise' => 'pairwise', 'mutation_kill' => 'mutation_kill',
+        'coverage' => 'coverage',
     ];
 
     /** Largest file of a response in characters. */
@@ -63,11 +65,12 @@ class exercise {
         if ($config === null) {
             return ['config' => ['error_config', implode(', ', $parsed['errors'])]];
         }
-        $module = isset(self::DESIGN_CHECKS[$check]) ? 'design' : 'jest';
+        $design = $check === 'coverage' ? 'coverage' : 'design';
+        $module = isset(self::DESIGN_CHECKS[$check]) ? $design : 'jest';
         if ($config->module !== $module) {
             return ['config' => ['error_module', $module]];
         }
-        if ($module === 'design') {
+        if (isset(self::DESIGN_CHECKS[$check])) {
             return self::design_errors($check, $config, $solution);
         }
         $error = self::config_error($check, $config);
@@ -84,13 +87,13 @@ class exercise {
      * What is wrong with a design question.
      *
      * @param string $check
-     * @param \stdClass $config a well formed scenario of the module design
+     * @param \stdClass $config a well formed scenario of the module design or coverage
      * @param string $solution
      * @return array field => [string identifier of qtype_testlab, parameter]
      */
     protected static function design_errors(string $check, \stdClass $config, string $solution): array {
         $kind = self::DESIGN_CHECKS[$check];
-        if (($config->task->kind ?? null) !== $kind) {
+        if ($check !== 'coverage' && ($config->task->kind ?? null) !== $kind) {
             return ['config' => ['error_kind', $kind]];
         }
         // With nothing to find, no response could get a mark.
@@ -192,7 +195,12 @@ class exercise {
         $program = 'fn price(age) { if (age < 7) { return 0; } return 300; }';
         $age = [['name' => 'age', 'type' => 'int', 'min' => 0, 'max' => 120]];
         $spec = 'Children under 7 travel free, others pay 300.';
+        $coverage = ['program' => $program, 'inputs' => $age, 'task' => ['criterion' => 'branches', 'maxTests' => 2]];
         return [
+            'coverage' => [
+                json_encode(['schema' => 'testlab-v1', 'module' => 'coverage'] + $coverage, JSON_UNESCAPED_SLASHES),
+                json_encode(['tests' => [['in' => [6]], ['in' => [7]]]]),
+            ],
             'design_bva' => [
                 $design(['program' => $program, 'inputs' => $age,
                     'task' => ['kind' => 'bva', 'partitions' => ['age' => [7]], 'maxTests' => 6, 'hidden' => true,
@@ -240,6 +248,10 @@ class exercise {
      */
     public static function client_config(\stdClass $config): \stdClass {
         $client = clone $config;
+        // The program of a coverage exercise and what it asks for are there to be read.
+        if ($config->module === 'coverage') {
+            return $client;
+        }
         if ($config->module === 'design') {
             $task = clone ($config->task ?? new \stdClass());
             if (!empty($task->hidden)) {

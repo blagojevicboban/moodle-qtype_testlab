@@ -23,6 +23,7 @@
  */
 
 $string['cachedef_results'] = 'Results of graded responses';
+$string['check_coverage'] = 'Coverage: test cases that cover a program';
 $string['check_design_bva'] = 'Test design: equivalence classes and boundary values';
 $string['check_design_pairwise'] = 'Test design: pairs of values';
 $string['check_design_table'] = 'Test design: decision table or cause-effect graph';
@@ -42,7 +43,9 @@ task.mutants: broken versions, each {"file", "find", "replace"} or {"file", "con
 
 task.equivalent: correct code written another way, on which the tests must pass too.
 
-task.killAtLeast: mutants needed for the full mark (all of them when left out).';
+task.killAtLeast: mutants needed for the full mark (all of them when left out).
+
+task.minBranchCoverage: percent of the branches of src/ the tests must cover.';
 $string['error_change'] = 'This change does not fit its file (find must occur exactly once): {$a}.';
 $string['error_checktype'] = 'Choose what is graded.';
 $string['error_config'] = 'The exercise is not valid: {$a}.';
@@ -61,7 +64,7 @@ $string['norunner'] = 'No CodeLab runner is set up (Site administration, Plugins
 $string['notgraded'] = 'The tests could not be run on the server. Your teacher grades this response.';
 $string['pleasewrite'] = 'Write your answer before you submit.';
 $string['pluginname'] = 'TestLab';
-$string['pluginname_help'] = 'The student writes JavaScript unit tests or the code that must pass them, or designs test cases: equivalence classes, decision tables, pairs of values and tests that kill mutants.';
+$string['pluginname_help'] = 'The student writes JavaScript unit tests or the code that must pass them, or designs test cases: equivalence classes, decision tables, pairs of values, tests that kill mutants and tests that cover a program.';
 $string['pluginnameadding'] = 'Adding a TestLab question';
 $string['pluginnameediting'] = 'Editing a TestLab question';
 $string['pluginnamesummary'] = 'Software testing: test design graded on the server, and unit testing in JavaScript.';

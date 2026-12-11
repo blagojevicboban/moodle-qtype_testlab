@@ -72,6 +72,15 @@ class tl {
     /** @var int Calls that have not returned. */
     private int $calls = 0;
 
+    /** @var array|null Keys of what the run covers, null when it is not asked for. */
+    private ?array $hits = null;
+
+    /** @var array The line that last set each variable of the running call. */
+    private array $defs = [];
+
+    /** @var array|null Decisions of the function under test, null once a loop ran twice. */
+    private ?array $path = [];
+
     /**
      * Parse a program. The first function is the one under test.
      *
@@ -98,19 +107,27 @@ class tl {
      *
      * @param array $program from parse()
      * @param int[] $args one signed 32-bit integer for every parameter
+     * @param array|null $hits when an array, gets the keys of what the run covers as its keys; the program must then
+     *     come from coverage::analyse()
      * @return string the outcome: the value in JSON, or error:code
      */
-    public static function run(array $program, array $args): string {
+    public static function run(array $program, array $args, ?array &$hits = null): string {
         $machine = new self();
+        $machine->hits = $hits;
         $machine->functions = array_column($program, null, 'name');
         try {
             if (count($args) !== count($program[0]['params'])) {
                 throw new tl_error('arguments');
             }
-            return json_encode($machine->call($program[0], array_values($args)));
+            $result = json_encode($machine->call($program[0], array_values($args)));
+            if ($machine->hits !== null && $machine->path !== null) {
+                $machine->hits['p' . coverage::path_key($machine->path)] = true;
+            }
         } catch (tl_error $e) {
-            return 'error:' . $e->tlcode;
+            $result = 'error:' . $e->tlcode;
         }
+        $hits = $machine->hits;
+        return $result;
     }
 
     /**
@@ -525,19 +542,86 @@ class tl {
     }
 
     /**
-     * The value of an expression.
+     * Note one covered item.
+     *
+     * @param string $key
+     */
+    private function hit(string $key): void {
+        if ($this->hits !== null) {
+            $this->hits[$key] = true;
+        }
+    }
+
+    /**
+     * Note that a variable was read.
+     *
+     * @param string $name
+     * @param int $line
+     */
+    private function used(string $name, int $line): void {
+        if ($this->hits !== null) {
+            $this->hits["d$name:{$this->defs[$name]}:$line"] = true;
+        }
+    }
+
+    /**
+     * Note the outcome of a decision.
+     *
+     * @param array $node if or while
+     * @param int $value of its condition
+     */
+    private function decide(array $node, int $value): void {
+        if ($this->hits !== null) {
+            $this->hit('b' . $node['s'] . ($value ? 'T' : 'F'));
+            if ($this->path !== null && $this->calls === 1) {
+                $this->path[] = ['s' => $node['s'], 'value' => (bool) $value];
+            }
+        }
+    }
+
+    /**
+     * Give a variable its value.
+     *
+     * @param array $node
+     * @param array $scope
+     * @param int|array $value
+     */
+    private function assign(array $node, array &$scope, $value): void {
+        $scope[$node['name']] = $value;
+        $this->defs[$node['name']] = $node['line'];
+    }
+
+    /**
+     * The value of an expression, noted when it is a condition.
      *
      * @param array $node
      * @param array $scope
      * @return int|array
      */
     private function evaluate(array $node, array &$scope) {
+        $value = $this->compute($node, $scope);
+        if (isset($node['c']) && is_int($value)) {
+            $this->hit('k' . $node['c'] . ($value ? 'T' : 'F'));
+        }
+        return $value;
+    }
+
+    /**
+     * Work out the value of an expression.
+     *
+     * @param array $node
+     * @param array $scope
+     * @return int|array
+     */
+    private function compute(array $node, array &$scope) {
         $this->tick();
         switch ($node['t']) {
             case 'num':
                 return $node['value'];
             case 'var':
-                return self::lookup($scope, $node['name']);
+                $found = self::lookup($scope, $node['name']);
+                $this->used($node['name'], $node['line']);
+                return $found;
             case 'arr':
                 if (count($node['items']) > self::MAX_ITEMS) {
                     throw new tl_error('array_limit');
@@ -628,35 +712,51 @@ class tl {
      */
     private function execute(array $node, array &$scope) {
         $this->tick();
+        if ($this->hits !== null) {
+            $this->hits['s' . $node['s']] = true;
+        }
         switch ($node['t']) {
             case 'ret':
                 return $this->evaluate($node['value'], $scope);
             case 'let':
-                $scope[$node['name']] = $this->evaluate($node['value'], $scope);
+                $this->assign($node, $scope, $this->evaluate($node['value'], $scope));
                 break;
             case 'set':
                 self::lookup($scope, $node['name']);
-                $scope[$node['name']] = $this->evaluate($node['value'], $scope);
+                $this->assign($node, $scope, $this->evaluate($node['value'], $scope));
                 break;
             case 'seti':
                 // Arrays are values: changing one never changes another variable.
                 $items = self::arr(self::lookup($scope, $node['name']));
+                $this->used($node['name'], $node['line']);
                 $at = self::index($items, self::int($this->evaluate($node['at'], $scope)));
                 $items[$at] = self::int($this->evaluate($node['value'], $scope));
-                $scope[$node['name']] = $items;
+                $this->assign($node, $scope, $items);
                 break;
             case 'if':
-                if (self::int($this->evaluate($node['cond'], $scope))) {
+                $yes = self::int($this->evaluate($node['cond'], $scope));
+                $this->decide($node, $yes);
+                if ($yes) {
                     return $this->statements($node['then'], $scope);
                 }
                 return $node['other'] !== null ? $this->statements($node['other'], $scope) : null;
             default:
-                while (self::int($this->evaluate($node['cond'], $scope))) {
+                $yes = self::int($this->evaluate($node['cond'], $scope));
+                $this->decide($node, $yes);
+                $rounds = 0;
+                while ($yes) {
                     $result = $this->statements($node['body'], $scope);
                     if ($result !== null) {
                         return $result;
                     }
                     $this->tick();
+                    $yes = self::int($this->evaluate($node['cond'], $scope));
+                    if ($this->hits !== null) {
+                        $this->hit('b' . $node['s'] . ($yes ? 'T' : 'F'));
+                    }
+                    if ($yes && ++$rounds && $this->calls === 1) {
+                        $this->path = null;
+                    }
                 }
         }
         return null;
@@ -674,7 +774,10 @@ class tl {
             throw new tl_error('depth_limit');
         }
         $scope = $function['params'] ? array_combine($function['params'], $values) : [];
+        $outer = $this->defs;
+        $this->defs = array_fill_keys($function['params'], $function['line']);
         $result = $this->statements($function['body'], $scope);
+        $this->defs = $outer;
         $this->calls--;
         return $result ?? throw new tl_error('no_return');
     }

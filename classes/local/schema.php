@@ -113,18 +113,24 @@ class schema {
     private static function validate_content(array $data, array &$errors): void {
         $design = ($data['module'] ?? null) === 'design';
         $jest = ($data['module'] ?? null) === 'jest';
+        $coverage = ($data['module'] ?? null) === 'coverage';
         $isobject = fn($v) => $v instanceof \stdClass;
         $inputs = $data['inputs'] ?? null;
         // Without a task the design is about mutants.
         $kind = ($data['task'] ?? null) instanceof \stdClass ? ($data['task']->kind ?? null) : 'mutation_kill';
-        $hasinputs = $design && $kind !== 'table' && $kind !== 'pairwise';
+        $hasinputs = $coverage || $design && $kind !== 'table' && $kind !== 'pairwise';
+        $tasktest = match (true) {
+            $design => fn($v) => self::is_design_task($v, $inputs),
+            $coverage => fn($v) => self::is_coverage_task($v, $data['program'] ?? null),
+            $jest => fn($v) => self::is_jest_task($v, $data['files'] ?? null),
+            default => $isobject,
+        };
         $fields = [
-            'program' => [$hasinputs && $kind !== 'bva', fn($v) => $design
+            'program' => [$coverage || $hasinputs && $kind !== 'bva', fn($v) => $design || $coverage
                 ? self::is_program($v, $inputs) : self::is_text($v, 1, 20000)],
             'inputs' => [$hasinputs, fn($v) => self::is_inputs($v)],
             'files' => [$jest, fn($v) => self::is_files($v)],
-            'task' => [false, $design ? fn($v) => self::is_design_task($v, $inputs)
-                : ($jest ? fn($v) => self::is_jest_task($v, $data['files'] ?? null) : $isobject)],
+            'task' => [$coverage, $tasktest],
             'constraints' => [false, $jest ? fn($v) => self::is_jest_constraints($v, $data['files'] ?? null) : $isobject],
         ];
         foreach ($fields as $key => [$required, $test]) {
@@ -252,7 +258,8 @@ class schema {
             return false;
         }
         $task = (array) $task;
-        if (!self::only_keys($task, ['mutants', 'equivalent', 'killAtLeast', 'forbid', 'hidden'])) {
+        $keys = ['mutants', 'equivalent', 'killAtLeast', 'minBranchCoverage', 'forbid', 'hidden'];
+        if (!self::only_keys($task, $keys)) {
             return false;
         }
         $known = $files instanceof \stdClass ? (array) $files : [];
@@ -264,6 +271,8 @@ class schema {
             && (!array_key_exists('equivalent', $task) || self::is_list($task['equivalent'], 10, $change))
             && (!array_key_exists('killAtLeast', $task)
                 || (is_array($mutants) && self::is_in_range($task['killAtLeast'], 1, count($mutants))))
+            && (!array_key_exists('minBranchCoverage', $task)
+                || self::is_in_range($task['minBranchCoverage'], 1, 100))
             && (!array_key_exists('forbid', $task) || self::is_list($task['forbid'], 2, $word))
             && (!array_key_exists('hidden', $task) || self::is_list($task['hidden'], 16, $hidden));
     }
@@ -403,6 +412,31 @@ class schema {
                 return self::is_list_of($task['parameters'] ?? null, 2, 8, fn($p) => self::is_parameter($p))
                     && self::is_in_range($task['maxCases'] ?? null, 1, 200);
         }
+    }
+
+    /**
+     * The task of the coverage module: the program must have something of the criterion to cover.
+     *
+     * @param mixed $task
+     * @param mixed $program the program of the same scenario
+     * @return bool
+     */
+    private static function is_coverage_task($task, $program): bool {
+        if (!($task instanceof \stdClass)) {
+            return false;
+        }
+        $task = (array) $task;
+        if (
+            !self::only_keys($task, ['criterion', 'target', 'maxTests', 'spec'])
+            || !in_array($task['criterion'] ?? null, engine\coverage::CRITERIA, true)
+            || !self::is_in_range($task['maxTests'] ?? null, 1, 200)
+            || (array_key_exists('target', $task) && !self::is_in_range($task['target'], 1, 100))
+            || (array_key_exists('spec', $task) && !self::is_text($task['spec'], 0, 2000))
+        ) {
+            return false;
+        }
+        $functions = self::is_text($program, 1, 20000) ? engine\tl::parse($program)['program'] : null;
+        return $functions === null || !empty(engine\coverage::analyse($functions)['items'][$task['criterion']]);
     }
 
     /**

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-12-11)
+
+- New check `coverage`: test cases that cover a TL program, graded in PHP without a runner.
+- `jest_suite` can ask for a share of the branches to be covered (`task.minBranchCoverage`); the report shows the
+  coverage of the files under `src/`.
+- The report of `mutation_kill` shows the mutation score and the equivalent mutants.
+- Needs `filter_testlab` 0.4.0.
+
 ## 0.3.0 (2026-12-11)
 
 - Four checks of test design: `design_bva`, `design_table`, `design_pairwise` and `mutation_kill`. They are graded in

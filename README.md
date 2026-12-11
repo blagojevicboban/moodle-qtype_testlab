@@ -3,11 +3,11 @@
 Quiz questions about software testing, checked on the server by running the same engine as
 [filter_testlab](https://github.com/blagojevicboban/moodle-filter_testlab) in PHP.
 
-**Status: 0.3.0 alpha.** Two checks of JavaScript unit testing and four of test design.
+**Status: 0.4.0 alpha.** Two checks of JavaScript unit testing and five of test design and coverage.
 
 | Check | The student writes | The mark |
 |---|---|---|
-| `jest_suite` | tests | share of your mutants the tests kill; no mark unless they pass on the correct code and its equivalent variants |
+| `jest_suite` | tests | share of your mutants the tests kill; no mark unless they pass on the correct code and its equivalent variants and, with `task.minBranchCoverage`, cover so many percent of the branches |
 | `jest_impl` | code | share of your tests that pass; tests in `task.hidden` are not shown |
 
 | Check | The student writes | The mark |
@@ -16,8 +16,9 @@ Quiz questions about software testing, checked on the server by running the same
 | `design_table` | a decision table or a cause-effect graph | share of combinations decided, or of effects, that are right |
 | `design_pairwise` | combinations of values | share of pairs of values covered |
 | `mutation_kill` | test cases (inputs and expected results) | share of the mutants of your program they kill |
+| `coverage` | test cases (inputs) | share of what the criterion needs that they cover: statements, branches, conditions, paths or definition-use pairs |
 
-Test design is graded in PHP and needs no server.
+Test design and coverage are graded in PHP and need no server.
 
 ## Grading server
 

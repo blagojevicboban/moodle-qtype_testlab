@@ -56,7 +56,7 @@ export const init = (containerId, readOnly) => {
     const onChange = (value) => {
         input.value = JSON.stringify(value);
     };
-    const shown = config.module === 'design'
+    const shown = config.module === 'design' || config.module === 'coverage'
         ? mountDesign(container, config, {spec: (config.task || {}).spec, answer: saved(input), readOnly, onChange})
         : mount(container, config, {files: saved(input), readOnly, onChange});
     shown.catch(Notification.exception);

@@ -453,6 +453,3057 @@
    "runs": []
   }
  ],
+ "coverage": [
+  {
+   "name": "precedence",
+   "source": "fn f(x) { return 2 + 3 * x - 10 / 3 % 2; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      4
+     ],
+     "outcome": "13",
+     "hits": [
+      "dx:1:1",
+      "p",
+      "s0"
+     ]
+    },
+    {
+     "args": [
+      -4
+     ],
+     "outcome": "-11",
+     "hits": [
+      "dx:1:1",
+      "p",
+      "s0"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wrap around",
+   "source": "fn f(x) { return x * x + 2147483647; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      65536
+     ],
+     "outcome": "2147483647",
+     "hits": [
+      "dx:1:1",
+      "p",
+      "s0"
+     ]
+    },
+    {
+     "args": [
+      46341
+     ],
+     "outcome": "4632",
+     "hits": [
+      "dx:1:1",
+      "p",
+      "s0"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "division",
+   "source": "fn f(x) { return -7 / x + -7 % x; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      2
+     ],
+     "outcome": "-4",
+     "hits": [
+      "dx:1:1",
+      "p",
+      "s0"
+     ]
+    },
+    {
+     "args": [
+      -2
+     ],
+     "outcome": "2",
+     "hits": [
+      "dx:1:1",
+      "p",
+      "s0"
+     ]
+    },
+    {
+     "args": [
+      0
+     ],
+     "outcome": "error:division_by_zero",
+     "hits": [
+      "dx:1:1",
+      "s0"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "smallest by -1",
+   "source": "fn f(x) { let m = -2147483647 - 1; return m / x + m % x + -m; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     },
+     {
+      "key": "s1",
+      "line": 1
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dm:1:1",
+      "name": "m",
+      "def": 1,
+      "use": 1
+     },
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      -1
+     ],
+     "outcome": "0",
+     "hits": [
+      "dm:1:1",
+      "dx:1:1",
+      "p",
+      "s0",
+      "s1"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "logic is short",
+   "source": "fn f(x) { if (x != 0 && 10 / x > 1 || x == -1) { return 1; } return !x; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     },
+     {
+      "key": "s1",
+      "line": 1
+     },
+     {
+      "key": "s2",
+      "line": 1
+     }
+    ],
+    "branches": [
+     {
+      "key": "b0T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b0F",
+      "line": 1,
+      "value": false
+     }
+    ],
+    "conditions": [
+     {
+      "key": "k0T",
+      "line": 1,
+      "text": "x != 0",
+      "value": true
+     },
+     {
+      "key": "k0F",
+      "line": 1,
+      "text": "x != 0",
+      "value": false
+     },
+     {
+      "key": "k1T",
+      "line": 1,
+      "text": "10 / x > 1",
+      "value": true
+     },
+     {
+      "key": "k1F",
+      "line": 1,
+      "text": "10 / x > 1",
+      "value": false
+     },
+     {
+      "key": "k2T",
+      "line": 1,
+      "text": "x == -1",
+      "value": true
+     },
+     {
+      "key": "k2F",
+      "line": 1,
+      "text": "x == -1",
+      "value": false
+     }
+    ],
+    "paths": [
+     {
+      "key": "p0T",
+      "steps": [
+       {
+        "line": 1,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p0F",
+      "steps": [
+       {
+        "line": 1,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      0
+     ],
+     "outcome": "1",
+     "hits": [
+      "b0F",
+      "dx:1:1",
+      "k0F",
+      "k2F",
+      "p0F",
+      "s0",
+      "s2"
+     ]
+    },
+    {
+     "args": [
+      3
+     ],
+     "outcome": "1",
+     "hits": [
+      "b0T",
+      "dx:1:1",
+      "k0T",
+      "k1T",
+      "p0T",
+      "s0",
+      "s1"
+     ]
+    },
+    {
+     "args": [
+      20
+     ],
+     "outcome": "0",
+     "hits": [
+      "b0F",
+      "dx:1:1",
+      "k0T",
+      "k1F",
+      "k2F",
+      "p0F",
+      "s0",
+      "s2"
+     ]
+    },
+    {
+     "args": [
+      -1
+     ],
+     "outcome": "1",
+     "hits": [
+      "b0T",
+      "dx:1:1",
+      "k0T",
+      "k1F",
+      "k2T",
+      "p0T",
+      "s0",
+      "s1"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "else if",
+   "source": "fn f(x) { if (x < 0) { return -1; } else if (x == 0) { return 0; } else { return 1; } }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     },
+     {
+      "key": "s1",
+      "line": 1
+     },
+     {
+      "key": "s2",
+      "line": 1
+     },
+     {
+      "key": "s3",
+      "line": 1
+     },
+     {
+      "key": "s4",
+      "line": 1
+     }
+    ],
+    "branches": [
+     {
+      "key": "b0T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b0F",
+      "line": 1,
+      "value": false
+     },
+     {
+      "key": "b2T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b2F",
+      "line": 1,
+      "value": false
+     }
+    ],
+    "conditions": [
+     {
+      "key": "k0T",
+      "line": 1,
+      "text": "x < 0",
+      "value": true
+     },
+     {
+      "key": "k0F",
+      "line": 1,
+      "text": "x < 0",
+      "value": false
+     },
+     {
+      "key": "k1T",
+      "line": 1,
+      "text": "x == 0",
+      "value": true
+     },
+     {
+      "key": "k1F",
+      "line": 1,
+      "text": "x == 0",
+      "value": false
+     }
+    ],
+    "paths": [
+     {
+      "key": "p0T",
+      "steps": [
+       {
+        "line": 1,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p0F2T",
+      "steps": [
+       {
+        "line": 1,
+        "value": false
+       },
+       {
+        "line": 1,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p0F2F",
+      "steps": [
+       {
+        "line": 1,
+        "value": false
+       },
+       {
+        "line": 1,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      -5
+     ],
+     "outcome": "-1",
+     "hits": [
+      "b0T",
+      "dx:1:1",
+      "k0T",
+      "p0T",
+      "s0",
+      "s1"
+     ]
+    },
+    {
+     "args": [
+      0
+     ],
+     "outcome": "0",
+     "hits": [
+      "b0F",
+      "b2T",
+      "dx:1:1",
+      "k0F",
+      "k1T",
+      "p0F2T",
+      "s0",
+      "s2",
+      "s3"
+     ]
+    },
+    {
+     "args": [
+      5
+     ],
+     "outcome": "1",
+     "hits": [
+      "b0F",
+      "b2F",
+      "dx:1:1",
+      "k0F",
+      "k1F",
+      "p0F2F",
+      "s0",
+      "s2",
+      "s4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "loop and arrays",
+   "source": "fn f(x) { let a = [3, 1, x]; let b = a; a[0] = 9; let s = 0; let i = 0; while (i < len(a)) { s = s + a[i] * 10 + b[i]; i = i + 1; } return s; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     },
+     {
+      "key": "s1",
+      "line": 1
+     },
+     {
+      "key": "s2",
+      "line": 1
+     },
+     {
+      "key": "s3",
+      "line": 1
+     },
+     {
+      "key": "s4",
+      "line": 1
+     },
+     {
+      "key": "s5",
+      "line": 1
+     },
+     {
+      "key": "s6",
+      "line": 1
+     },
+     {
+      "key": "s7",
+      "line": 1
+     },
+     {
+      "key": "s8",
+      "line": 1
+     }
+    ],
+    "branches": [
+     {
+      "key": "b5T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b5F",
+      "line": 1,
+      "value": false
+     }
+    ],
+    "conditions": [
+     {
+      "key": "k0T",
+      "line": 1,
+      "text": "i < len(a)",
+      "value": true
+     },
+     {
+      "key": "k0F",
+      "line": 1,
+      "text": "i < len(a)",
+      "value": false
+     }
+    ],
+    "paths": [
+     {
+      "key": "p5F",
+      "steps": [
+       {
+        "line": 1,
+        "value": false
+       }
+      ]
+     },
+     {
+      "key": "p5T",
+      "steps": [
+       {
+        "line": 1,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "defuse": [
+     {
+      "key": "da:1:1",
+      "name": "a",
+      "def": 1,
+      "use": 1
+     },
+     {
+      "key": "db:1:1",
+      "name": "b",
+      "def": 1,
+      "use": 1
+     },
+     {
+      "key": "di:1:1",
+      "name": "i",
+      "def": 1,
+      "use": 1
+     },
+     {
+      "key": "ds:1:1",
+      "name": "s",
+      "def": 1,
+      "use": 1
+     },
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      7
+     ],
+     "outcome": "181",
+     "hits": [
+      "b5F",
+      "b5T",
+      "da:1:1",
+      "db:1:1",
+      "di:1:1",
+      "ds:1:1",
+      "dx:1:1",
+      "k0F",
+      "k0T",
+      "s0",
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5",
+      "s6",
+      "s7",
+      "s8"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a returned array",
+   "source": "fn f(x) { return [x, x + 1]; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      5
+     ],
+     "outcome": "[5,6]",
+     "hits": [
+      "dx:1:1",
+      "p",
+      "s0"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "an empty array",
+   "source": "fn f(x) { return []; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": []
+   },
+   "runs": [
+    {
+     "args": [
+      0
+     ],
+     "outcome": "[]",
+     "hits": [
+      "p",
+      "s0"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "recursion",
+   "source": "fn fact(n) { if (n <= 1) { return 1; } return n * fact(n - 1); }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     },
+     {
+      "key": "s1",
+      "line": 1
+     },
+     {
+      "key": "s2",
+      "line": 1
+     }
+    ],
+    "branches": [
+     {
+      "key": "b0T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b0F",
+      "line": 1,
+      "value": false
+     }
+    ],
+    "conditions": [
+     {
+      "key": "k0T",
+      "line": 1,
+      "text": "n <= 1",
+      "value": true
+     },
+     {
+      "key": "k0F",
+      "line": 1,
+      "text": "n <= 1",
+      "value": false
+     }
+    ],
+    "paths": [
+     {
+      "key": "p0T",
+      "steps": [
+       {
+        "line": 1,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p0F",
+      "steps": [
+       {
+        "line": 1,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dn:1:1",
+      "name": "n",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      5
+     ],
+     "outcome": "120",
+     "hits": [
+      "b0F",
+      "b0T",
+      "dn:1:1",
+      "k0F",
+      "k0T",
+      "p0F",
+      "s0",
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "args": [
+      13
+     ],
+     "outcome": "1932053504",
+     "hits": [
+      "b0F",
+      "b0T",
+      "dn:1:1",
+      "k0F",
+      "k0T",
+      "p0F",
+      "s0",
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "args": [
+      60
+     ],
+     "outcome": "error:depth_limit",
+     "hits": [
+      "b0F",
+      "dn:1:1",
+      "k0F",
+      "s0",
+      "s2"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "endless loop",
+   "source": "fn f(x) { while (1) { x = x + 1; } return x; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     },
+     {
+      "key": "s1",
+      "line": 1
+     },
+     {
+      "key": "s2",
+      "line": 1
+     }
+    ],
+    "branches": [
+     {
+      "key": "b0T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b0F",
+      "line": 1,
+      "value": false
+     }
+    ],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p0F",
+      "steps": [
+       {
+        "line": 1,
+        "value": false
+       }
+      ]
+     },
+     {
+      "key": "p0T",
+      "steps": [
+       {
+        "line": 1,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      0
+     ],
+     "outcome": "error:step_limit",
+     "hits": [
+      "b0T",
+      "dx:1:1",
+      "s0",
+      "s1"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "index",
+   "source": "fn f(x) { let a = [1]; return a[x]; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     },
+     {
+      "key": "s1",
+      "line": 1
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": [
+     {
+      "key": "da:1:1",
+      "name": "a",
+      "def": 1,
+      "use": 1
+     },
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      -1
+     ],
+     "outcome": "error:index",
+     "hits": [
+      "da:1:1",
+      "dx:1:1",
+      "s0",
+      "s1"
+     ]
+    },
+    {
+     "args": [
+      1
+     ],
+     "outcome": "error:index",
+     "hits": [
+      "da:1:1",
+      "dx:1:1",
+      "s0",
+      "s1"
+     ]
+    },
+    {
+     "args": [
+      0
+     ],
+     "outcome": "1",
+     "hits": [
+      "da:1:1",
+      "dx:1:1",
+      "p",
+      "s0",
+      "s1"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "write outside",
+   "source": "fn f(x) { let a = [1]; a[x] = 2; return a[0]; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     },
+     {
+      "key": "s1",
+      "line": 1
+     },
+     {
+      "key": "s2",
+      "line": 1
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": [
+     {
+      "key": "da:1:1",
+      "name": "a",
+      "def": 1,
+      "use": 1
+     },
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      3
+     ],
+     "outcome": "error:index",
+     "hits": [
+      "da:1:1",
+      "dx:1:1",
+      "s0",
+      "s1"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "type",
+   "source": "fn f(x) { let a = [1]; return a + x; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     },
+     {
+      "key": "s1",
+      "line": 1
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": [
+     {
+      "key": "da:1:1",
+      "name": "a",
+      "def": 1,
+      "use": 1
+     },
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      1
+     ],
+     "outcome": "error:type",
+     "hits": [
+      "da:1:1",
+      "s0",
+      "s1"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "type of len",
+   "source": "fn f(x) { return len(x); }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      1
+     ],
+     "outcome": "error:type",
+     "hits": [
+      "dx:1:1",
+      "s0"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "unknown name",
+   "source": "fn f(x) { return y; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": []
+   },
+   "runs": [
+    {
+     "args": [
+      1
+     ],
+     "outcome": "error:unknown_name",
+     "hits": [
+      "s0"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "set before let",
+   "source": "fn f(x) { y = 1; return y; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     },
+     {
+      "key": "s1",
+      "line": 1
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dy:1:1",
+      "name": "y",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      1
+     ],
+     "outcome": "error:unknown_name",
+     "hits": [
+      "s0"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "no return",
+   "source": "fn f(x) { if (x > 0) { return 1; } }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     },
+     {
+      "key": "s1",
+      "line": 1
+     }
+    ],
+    "branches": [
+     {
+      "key": "b0T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b0F",
+      "line": 1,
+      "value": false
+     }
+    ],
+    "conditions": [
+     {
+      "key": "k0T",
+      "line": 1,
+      "text": "x > 0",
+      "value": true
+     },
+     {
+      "key": "k0F",
+      "line": 1,
+      "text": "x > 0",
+      "value": false
+     }
+    ],
+    "paths": [
+     {
+      "key": "p0T",
+      "steps": [
+       {
+        "line": 1,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      0
+     ],
+     "outcome": "error:no_return",
+     "hits": [
+      "b0F",
+      "dx:1:1",
+      "k0F",
+      "s0"
+     ]
+    },
+    {
+     "args": [
+      1
+     ],
+     "outcome": "1",
+     "hits": [
+      "b0T",
+      "dx:1:1",
+      "k0T",
+      "p0T",
+      "s0",
+      "s1"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "comment",
+   "source": "// doubles\nfn f(x) { return x * 2; } // done",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 2
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dx:2:2",
+      "name": "x",
+      "def": 2,
+      "use": 2
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      21
+     ],
+     "outcome": "42",
+     "hits": [
+      "dx:2:2",
+      "p",
+      "s0"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "too few arguments of a run",
+   "source": "fn f(x, y) { return x; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     }
+    ],
+    "branches": [],
+    "conditions": [],
+    "paths": [
+     {
+      "key": "p",
+      "steps": []
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      1
+     ],
+     "outcome": "error:arguments",
+     "hits": []
+    }
+   ]
+  },
+  {
+   "name": "decisions",
+   "source": "fn f(x, y) {\n if (x > 0 && !(y == 1) || x == -5) {\n  return g(y);\n }\n while (y > 0) {\n  y = y - 1;\n  if (y == 2) { return y; }\n }\n return -x;\n}\nfn g(z) { let a = [z, len([1])]; a[0] = a[1] + (z - (z - 1)) * 2; return a[0]; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 2
+     },
+     {
+      "key": "s1",
+      "line": 3
+     },
+     {
+      "key": "s2",
+      "line": 5
+     },
+     {
+      "key": "s3",
+      "line": 6
+     },
+     {
+      "key": "s4",
+      "line": 7
+     },
+     {
+      "key": "s5",
+      "line": 7
+     },
+     {
+      "key": "s6",
+      "line": 9
+     },
+     {
+      "key": "s7",
+      "line": 11
+     },
+     {
+      "key": "s8",
+      "line": 11
+     },
+     {
+      "key": "s9",
+      "line": 11
+     }
+    ],
+    "branches": [
+     {
+      "key": "b0T",
+      "line": 2,
+      "value": true
+     },
+     {
+      "key": "b0F",
+      "line": 2,
+      "value": false
+     },
+     {
+      "key": "b2T",
+      "line": 5,
+      "value": true
+     },
+     {
+      "key": "b2F",
+      "line": 5,
+      "value": false
+     },
+     {
+      "key": "b4T",
+      "line": 7,
+      "value": true
+     },
+     {
+      "key": "b4F",
+      "line": 7,
+      "value": false
+     }
+    ],
+    "conditions": [
+     {
+      "key": "k0T",
+      "line": 2,
+      "text": "x > 0",
+      "value": true
+     },
+     {
+      "key": "k0F",
+      "line": 2,
+      "text": "x > 0",
+      "value": false
+     },
+     {
+      "key": "k1T",
+      "line": 2,
+      "text": "y == 1",
+      "value": true
+     },
+     {
+      "key": "k1F",
+      "line": 2,
+      "text": "y == 1",
+      "value": false
+     },
+     {
+      "key": "k2T",
+      "line": 2,
+      "text": "x == -5",
+      "value": true
+     },
+     {
+      "key": "k2F",
+      "line": 2,
+      "text": "x == -5",
+      "value": false
+     },
+     {
+      "key": "k3T",
+      "line": 5,
+      "text": "y > 0",
+      "value": true
+     },
+     {
+      "key": "k3F",
+      "line": 5,
+      "text": "y > 0",
+      "value": false
+     },
+     {
+      "key": "k4T",
+      "line": 7,
+      "text": "y == 2",
+      "value": true
+     },
+     {
+      "key": "k4F",
+      "line": 7,
+      "text": "y == 2",
+      "value": false
+     }
+    ],
+    "paths": [
+     {
+      "key": "p0T",
+      "steps": [
+       {
+        "line": 2,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p0F2T4T",
+      "steps": [
+       {
+        "line": 2,
+        "value": false
+       },
+       {
+        "line": 5,
+        "value": true
+       },
+       {
+        "line": 7,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p0F2F",
+      "steps": [
+       {
+        "line": 2,
+        "value": false
+       },
+       {
+        "line": 5,
+        "value": false
+       }
+      ]
+     },
+     {
+      "key": "p0F2T4F",
+      "steps": [
+       {
+        "line": 2,
+        "value": false
+       },
+       {
+        "line": 5,
+        "value": true
+       },
+       {
+        "line": 7,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dx:1:2",
+      "name": "x",
+      "def": 1,
+      "use": 2
+     },
+     {
+      "key": "dy:1:2",
+      "name": "y",
+      "def": 1,
+      "use": 2
+     },
+     {
+      "key": "dy:1:3",
+      "name": "y",
+      "def": 1,
+      "use": 3
+     },
+     {
+      "key": "dy:1:5",
+      "name": "y",
+      "def": 1,
+      "use": 5
+     },
+     {
+      "key": "dy:1:6",
+      "name": "y",
+      "def": 1,
+      "use": 6
+     },
+     {
+      "key": "dx:1:9",
+      "name": "x",
+      "def": 1,
+      "use": 9
+     },
+     {
+      "key": "dy:6:5",
+      "name": "y",
+      "def": 6,
+      "use": 5
+     },
+     {
+      "key": "dy:6:6",
+      "name": "y",
+      "def": 6,
+      "use": 6
+     },
+     {
+      "key": "dy:6:7",
+      "name": "y",
+      "def": 6,
+      "use": 7
+     },
+     {
+      "key": "da:11:11",
+      "name": "a",
+      "def": 11,
+      "use": 11
+     },
+     {
+      "key": "dz:11:11",
+      "name": "z",
+      "def": 11,
+      "use": 11
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      1,
+      0
+     ],
+     "outcome": "3",
+     "hits": [
+      "b0T",
+      "da:11:11",
+      "dx:1:2",
+      "dy:1:2",
+      "dy:1:3",
+      "dz:11:11",
+      "k0T",
+      "k1F",
+      "p0T",
+      "s0",
+      "s1",
+      "s7",
+      "s8",
+      "s9"
+     ]
+    },
+    {
+     "args": [
+      1,
+      1
+     ],
+     "outcome": "-1",
+     "hits": [
+      "b0F",
+      "b2F",
+      "b2T",
+      "b4F",
+      "dx:1:2",
+      "dx:1:9",
+      "dy:1:2",
+      "dy:1:5",
+      "dy:1:6",
+      "dy:6:5",
+      "dy:6:7",
+      "k0T",
+      "k1T",
+      "k2F",
+      "k3F",
+      "k3T",
+      "k4F",
+      "p0F2T4F",
+      "s0",
+      "s2",
+      "s3",
+      "s4",
+      "s6"
+     ]
+    },
+    {
+     "args": [
+      -5,
+      0
+     ],
+     "outcome": "3",
+     "hits": [
+      "b0T",
+      "da:11:11",
+      "dx:1:2",
+      "dy:1:3",
+      "dz:11:11",
+      "k0F",
+      "k2T",
+      "p0T",
+      "s0",
+      "s1",
+      "s7",
+      "s8",
+      "s9"
+     ]
+    },
+    {
+     "args": [
+      0,
+      1
+     ],
+     "outcome": "0",
+     "hits": [
+      "b0F",
+      "b2F",
+      "b2T",
+      "b4F",
+      "dx:1:2",
+      "dx:1:9",
+      "dy:1:5",
+      "dy:1:6",
+      "dy:6:5",
+      "dy:6:7",
+      "k0F",
+      "k2F",
+      "k3F",
+      "k3T",
+      "k4F",
+      "p0F2T4F",
+      "s0",
+      "s2",
+      "s3",
+      "s4",
+      "s6"
+     ]
+    },
+    {
+     "args": [
+      0,
+      3
+     ],
+     "outcome": "2",
+     "hits": [
+      "b0F",
+      "b2T",
+      "b4T",
+      "dx:1:2",
+      "dy:1:5",
+      "dy:1:6",
+      "dy:6:7",
+      "k0F",
+      "k2F",
+      "k3T",
+      "k4T",
+      "p0F2T4T",
+      "s0",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+     ]
+    },
+    {
+     "args": [
+      0,
+      4
+     ],
+     "outcome": "2",
+     "hits": [
+      "b0F",
+      "b2T",
+      "b4F",
+      "b4T",
+      "dx:1:2",
+      "dy:1:5",
+      "dy:1:6",
+      "dy:6:5",
+      "dy:6:6",
+      "dy:6:7",
+      "k0F",
+      "k2F",
+      "k3T",
+      "k4F",
+      "k4T",
+      "s0",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+     ]
+    },
+    {
+     "args": [
+      2,
+      1
+     ],
+     "outcome": "-2",
+     "hits": [
+      "b0F",
+      "b2F",
+      "b2T",
+      "b4F",
+      "dx:1:2",
+      "dx:1:9",
+      "dy:1:2",
+      "dy:1:5",
+      "dy:1:6",
+      "dy:6:5",
+      "dy:6:7",
+      "k0T",
+      "k1T",
+      "k2F",
+      "k3F",
+      "k3T",
+      "k4F",
+      "p0F2T4F",
+      "s0",
+      "s2",
+      "s3",
+      "s4",
+      "s6"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "too many paths",
+   "source": "fn f(x) { if (x > 1) { x = x - 1; } if (x > 1) { x = x - 1; } if (x > 1) { x = x - 1; } if (x > 1) { x = x - 1; } if (x > 1) { x = x - 1; } if (x > 1) { x = x - 1; } if (x > 1) { x = x - 1; } return x; }",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 1
+     },
+     {
+      "key": "s1",
+      "line": 1
+     },
+     {
+      "key": "s2",
+      "line": 1
+     },
+     {
+      "key": "s3",
+      "line": 1
+     },
+     {
+      "key": "s4",
+      "line": 1
+     },
+     {
+      "key": "s5",
+      "line": 1
+     },
+     {
+      "key": "s6",
+      "line": 1
+     },
+     {
+      "key": "s7",
+      "line": 1
+     },
+     {
+      "key": "s8",
+      "line": 1
+     },
+     {
+      "key": "s9",
+      "line": 1
+     },
+     {
+      "key": "s10",
+      "line": 1
+     },
+     {
+      "key": "s11",
+      "line": 1
+     },
+     {
+      "key": "s12",
+      "line": 1
+     },
+     {
+      "key": "s13",
+      "line": 1
+     },
+     {
+      "key": "s14",
+      "line": 1
+     }
+    ],
+    "branches": [
+     {
+      "key": "b0T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b0F",
+      "line": 1,
+      "value": false
+     },
+     {
+      "key": "b2T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b2F",
+      "line": 1,
+      "value": false
+     },
+     {
+      "key": "b4T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b4F",
+      "line": 1,
+      "value": false
+     },
+     {
+      "key": "b6T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b6F",
+      "line": 1,
+      "value": false
+     },
+     {
+      "key": "b8T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b8F",
+      "line": 1,
+      "value": false
+     },
+     {
+      "key": "b10T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b10F",
+      "line": 1,
+      "value": false
+     },
+     {
+      "key": "b12T",
+      "line": 1,
+      "value": true
+     },
+     {
+      "key": "b12F",
+      "line": 1,
+      "value": false
+     }
+    ],
+    "conditions": [
+     {
+      "key": "k0T",
+      "line": 1,
+      "text": "x > 1",
+      "value": true
+     },
+     {
+      "key": "k0F",
+      "line": 1,
+      "text": "x > 1",
+      "value": false
+     },
+     {
+      "key": "k1T",
+      "line": 1,
+      "text": "x > 1",
+      "value": true
+     },
+     {
+      "key": "k1F",
+      "line": 1,
+      "text": "x > 1",
+      "value": false
+     },
+     {
+      "key": "k2T",
+      "line": 1,
+      "text": "x > 1",
+      "value": true
+     },
+     {
+      "key": "k2F",
+      "line": 1,
+      "text": "x > 1",
+      "value": false
+     },
+     {
+      "key": "k3T",
+      "line": 1,
+      "text": "x > 1",
+      "value": true
+     },
+     {
+      "key": "k3F",
+      "line": 1,
+      "text": "x > 1",
+      "value": false
+     },
+     {
+      "key": "k4T",
+      "line": 1,
+      "text": "x > 1",
+      "value": true
+     },
+     {
+      "key": "k4F",
+      "line": 1,
+      "text": "x > 1",
+      "value": false
+     },
+     {
+      "key": "k5T",
+      "line": 1,
+      "text": "x > 1",
+      "value": true
+     },
+     {
+      "key": "k5F",
+      "line": 1,
+      "text": "x > 1",
+      "value": false
+     },
+     {
+      "key": "k6T",
+      "line": 1,
+      "text": "x > 1",
+      "value": true
+     },
+     {
+      "key": "k6F",
+      "line": 1,
+      "text": "x > 1",
+      "value": false
+     }
+    ],
+    "paths": null,
+    "defuse": [
+     {
+      "key": "dx:1:1",
+      "name": "x",
+      "def": 1,
+      "use": 1
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      9
+     ],
+     "outcome": "2",
+     "hits": [
+      "b0T",
+      "b10T",
+      "b12T",
+      "b2T",
+      "b4T",
+      "b6T",
+      "b8T",
+      "dx:1:1",
+      "k0T",
+      "k1T",
+      "k2T",
+      "k3T",
+      "k4T",
+      "k5T",
+      "k6T",
+      "p0T2T4T6T8T10T12T",
+      "s0",
+      "s1",
+      "s10",
+      "s11",
+      "s12",
+      "s13",
+      "s14",
+      "s2",
+      "s3",
+      "s4",
+      "s5",
+      "s6",
+      "s7",
+      "s8",
+      "s9"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coverage-branches",
+   "source": "fn grade(points, absences) {\n    if (absences > 20) {\n        return 1;\n    }\n    if (points >= 85) {\n        return 5;\n    } else if (points >= 70) {\n        return 4;\n    }\n    return 2;\n}",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 2
+     },
+     {
+      "key": "s1",
+      "line": 3
+     },
+     {
+      "key": "s2",
+      "line": 5
+     },
+     {
+      "key": "s3",
+      "line": 6
+     },
+     {
+      "key": "s4",
+      "line": 7
+     },
+     {
+      "key": "s5",
+      "line": 8
+     },
+     {
+      "key": "s6",
+      "line": 10
+     }
+    ],
+    "branches": [
+     {
+      "key": "b0T",
+      "line": 2,
+      "value": true
+     },
+     {
+      "key": "b0F",
+      "line": 2,
+      "value": false
+     },
+     {
+      "key": "b2T",
+      "line": 5,
+      "value": true
+     },
+     {
+      "key": "b2F",
+      "line": 5,
+      "value": false
+     },
+     {
+      "key": "b4T",
+      "line": 7,
+      "value": true
+     },
+     {
+      "key": "b4F",
+      "line": 7,
+      "value": false
+     }
+    ],
+    "conditions": [
+     {
+      "key": "k0T",
+      "line": 2,
+      "text": "absences > 20",
+      "value": true
+     },
+     {
+      "key": "k0F",
+      "line": 2,
+      "text": "absences > 20",
+      "value": false
+     },
+     {
+      "key": "k1T",
+      "line": 5,
+      "text": "points >= 85",
+      "value": true
+     },
+     {
+      "key": "k1F",
+      "line": 5,
+      "text": "points >= 85",
+      "value": false
+     },
+     {
+      "key": "k2T",
+      "line": 7,
+      "text": "points >= 70",
+      "value": true
+     },
+     {
+      "key": "k2F",
+      "line": 7,
+      "text": "points >= 70",
+      "value": false
+     }
+    ],
+    "paths": [
+     {
+      "key": "p0T",
+      "steps": [
+       {
+        "line": 2,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p0F2T",
+      "steps": [
+       {
+        "line": 2,
+        "value": false
+       },
+       {
+        "line": 5,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p0F2F4T",
+      "steps": [
+       {
+        "line": 2,
+        "value": false
+       },
+       {
+        "line": 5,
+        "value": false
+       },
+       {
+        "line": 7,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p0F2F4F",
+      "steps": [
+       {
+        "line": 2,
+        "value": false
+       },
+       {
+        "line": 5,
+        "value": false
+       },
+       {
+        "line": 7,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dabsences:1:2",
+      "name": "absences",
+      "def": 1,
+      "use": 2
+     },
+     {
+      "key": "dpoints:1:5",
+      "name": "points",
+      "def": 1,
+      "use": 5
+     },
+     {
+      "key": "dpoints:1:7",
+      "name": "points",
+      "def": 1,
+      "use": 7
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      1,
+      1
+     ],
+     "outcome": "2",
+     "hits": [
+      "b0F",
+      "b2F",
+      "b4F",
+      "dabsences:1:2",
+      "dpoints:1:5",
+      "dpoints:1:7",
+      "k0F",
+      "k1F",
+      "k2F",
+      "p0F2F4F",
+      "s0",
+      "s2",
+      "s4",
+      "s6"
+     ]
+    },
+    {
+     "args": [
+      0,
+      0
+     ],
+     "outcome": "2",
+     "hits": [
+      "b0F",
+      "b2F",
+      "b4F",
+      "dabsences:1:2",
+      "dpoints:1:5",
+      "dpoints:1:7",
+      "k0F",
+      "k1F",
+      "k2F",
+      "p0F2F4F",
+      "s0",
+      "s2",
+      "s4",
+      "s6"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coverage-conditions",
+   "source": "fn loan(age, income, debt) {\n    if (age >= 18 && (income >= 500 || debt == 0)) {\n        return 1;\n    }\n    return 0;\n}",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 2
+     },
+     {
+      "key": "s1",
+      "line": 3
+     },
+     {
+      "key": "s2",
+      "line": 5
+     }
+    ],
+    "branches": [
+     {
+      "key": "b0T",
+      "line": 2,
+      "value": true
+     },
+     {
+      "key": "b0F",
+      "line": 2,
+      "value": false
+     }
+    ],
+    "conditions": [
+     {
+      "key": "k0T",
+      "line": 2,
+      "text": "age >= 18",
+      "value": true
+     },
+     {
+      "key": "k0F",
+      "line": 2,
+      "text": "age >= 18",
+      "value": false
+     },
+     {
+      "key": "k1T",
+      "line": 2,
+      "text": "income >= 500",
+      "value": true
+     },
+     {
+      "key": "k1F",
+      "line": 2,
+      "text": "income >= 500",
+      "value": false
+     },
+     {
+      "key": "k2T",
+      "line": 2,
+      "text": "debt == 0",
+      "value": true
+     },
+     {
+      "key": "k2F",
+      "line": 2,
+      "text": "debt == 0",
+      "value": false
+     }
+    ],
+    "paths": [
+     {
+      "key": "p0T",
+      "steps": [
+       {
+        "line": 2,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p0F",
+      "steps": [
+       {
+        "line": 2,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dage:1:2",
+      "name": "age",
+      "def": 1,
+      "use": 2
+     },
+     {
+      "key": "ddebt:1:2",
+      "name": "debt",
+      "def": 1,
+      "use": 2
+     },
+     {
+      "key": "dincome:1:2",
+      "name": "income",
+      "def": 1,
+      "use": 2
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      1,
+      1,
+      0
+     ],
+     "outcome": "0",
+     "hits": [
+      "b0F",
+      "dage:1:2",
+      "k0F",
+      "p0F",
+      "s0",
+      "s2"
+     ]
+    },
+    {
+     "args": [
+      0,
+      0,
+      0
+     ],
+     "outcome": "0",
+     "hits": [
+      "b0F",
+      "dage:1:2",
+      "k0F",
+      "p0F",
+      "s0",
+      "s2"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coverage-paths",
+   "source": "fn price(total, member) {\n    let pay = total;\n    if (member == 1) {\n        pay = pay * 90 / 100;\n    }\n    if (pay < 3000) {\n        pay = pay + 300;\n    }\n    return pay;\n}",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 2
+     },
+     {
+      "key": "s1",
+      "line": 3
+     },
+     {
+      "key": "s2",
+      "line": 4
+     },
+     {
+      "key": "s3",
+      "line": 6
+     },
+     {
+      "key": "s4",
+      "line": 7
+     },
+     {
+      "key": "s5",
+      "line": 9
+     }
+    ],
+    "branches": [
+     {
+      "key": "b1T",
+      "line": 3,
+      "value": true
+     },
+     {
+      "key": "b1F",
+      "line": 3,
+      "value": false
+     },
+     {
+      "key": "b3T",
+      "line": 6,
+      "value": true
+     },
+     {
+      "key": "b3F",
+      "line": 6,
+      "value": false
+     }
+    ],
+    "conditions": [
+     {
+      "key": "k0T",
+      "line": 3,
+      "text": "member == 1",
+      "value": true
+     },
+     {
+      "key": "k0F",
+      "line": 3,
+      "text": "member == 1",
+      "value": false
+     },
+     {
+      "key": "k1T",
+      "line": 6,
+      "text": "pay < 3000",
+      "value": true
+     },
+     {
+      "key": "k1F",
+      "line": 6,
+      "text": "pay < 3000",
+      "value": false
+     }
+    ],
+    "paths": [
+     {
+      "key": "p1T3T",
+      "steps": [
+       {
+        "line": 3,
+        "value": true
+       },
+       {
+        "line": 6,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p1F3T",
+      "steps": [
+       {
+        "line": 3,
+        "value": false
+       },
+       {
+        "line": 6,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p1T3F",
+      "steps": [
+       {
+        "line": 3,
+        "value": true
+       },
+       {
+        "line": 6,
+        "value": false
+       }
+      ]
+     },
+     {
+      "key": "p1F3F",
+      "steps": [
+       {
+        "line": 3,
+        "value": false
+       },
+       {
+        "line": 6,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dtotal:1:2",
+      "name": "total",
+      "def": 1,
+      "use": 2
+     },
+     {
+      "key": "dmember:1:3",
+      "name": "member",
+      "def": 1,
+      "use": 3
+     },
+     {
+      "key": "dpay:2:4",
+      "name": "pay",
+      "def": 2,
+      "use": 4
+     },
+     {
+      "key": "dpay:2:6",
+      "name": "pay",
+      "def": 2,
+      "use": 6
+     },
+     {
+      "key": "dpay:2:7",
+      "name": "pay",
+      "def": 2,
+      "use": 7
+     },
+     {
+      "key": "dpay:2:9",
+      "name": "pay",
+      "def": 2,
+      "use": 9
+     },
+     {
+      "key": "dpay:4:6",
+      "name": "pay",
+      "def": 4,
+      "use": 6
+     },
+     {
+      "key": "dpay:4:7",
+      "name": "pay",
+      "def": 4,
+      "use": 7
+     },
+     {
+      "key": "dpay:4:9",
+      "name": "pay",
+      "def": 4,
+      "use": 9
+     },
+     {
+      "key": "dpay:7:9",
+      "name": "pay",
+      "def": 7,
+      "use": 9
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      1,
+      1
+     ],
+     "outcome": "300",
+     "hits": [
+      "b1T",
+      "b3T",
+      "dmember:1:3",
+      "dpay:2:4",
+      "dpay:4:6",
+      "dpay:4:7",
+      "dpay:7:9",
+      "dtotal:1:2",
+      "k0T",
+      "k1T",
+      "p1T3T",
+      "s0",
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+     ]
+    },
+    {
+     "args": [
+      0,
+      0
+     ],
+     "outcome": "300",
+     "hits": [
+      "b1F",
+      "b3T",
+      "dmember:1:3",
+      "dpay:2:6",
+      "dpay:2:7",
+      "dpay:7:9",
+      "dtotal:1:2",
+      "k0F",
+      "k1T",
+      "p1F3T",
+      "s0",
+      "s1",
+      "s3",
+      "s4",
+      "s5"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coverage-defuse",
+   "source": "fn months(goal, saving) {\n    let saved = 0;\n    let month = 0;\n    while (saved < goal) {\n        saved = saved + saving;\n        month = month + 1;\n        if (month == 12) {\n            return -1;\n        }\n    }\n    return month;\n}",
+   "items": {
+    "statements": [
+     {
+      "key": "s0",
+      "line": 2
+     },
+     {
+      "key": "s1",
+      "line": 3
+     },
+     {
+      "key": "s2",
+      "line": 4
+     },
+     {
+      "key": "s3",
+      "line": 5
+     },
+     {
+      "key": "s4",
+      "line": 6
+     },
+     {
+      "key": "s5",
+      "line": 7
+     },
+     {
+      "key": "s6",
+      "line": 8
+     },
+     {
+      "key": "s7",
+      "line": 11
+     }
+    ],
+    "branches": [
+     {
+      "key": "b2T",
+      "line": 4,
+      "value": true
+     },
+     {
+      "key": "b2F",
+      "line": 4,
+      "value": false
+     },
+     {
+      "key": "b5T",
+      "line": 7,
+      "value": true
+     },
+     {
+      "key": "b5F",
+      "line": 7,
+      "value": false
+     }
+    ],
+    "conditions": [
+     {
+      "key": "k0T",
+      "line": 4,
+      "text": "saved < goal",
+      "value": true
+     },
+     {
+      "key": "k0F",
+      "line": 4,
+      "text": "saved < goal",
+      "value": false
+     },
+     {
+      "key": "k1T",
+      "line": 7,
+      "text": "month == 12",
+      "value": true
+     },
+     {
+      "key": "k1F",
+      "line": 7,
+      "text": "month == 12",
+      "value": false
+     }
+    ],
+    "paths": [
+     {
+      "key": "p2T5T",
+      "steps": [
+       {
+        "line": 4,
+        "value": true
+       },
+       {
+        "line": 7,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p2F",
+      "steps": [
+       {
+        "line": 4,
+        "value": false
+       }
+      ]
+     },
+     {
+      "key": "p2T5F",
+      "steps": [
+       {
+        "line": 4,
+        "value": true
+       },
+       {
+        "line": 7,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "defuse": [
+     {
+      "key": "dgoal:1:4",
+      "name": "goal",
+      "def": 1,
+      "use": 4
+     },
+     {
+      "key": "dsaving:1:5",
+      "name": "saving",
+      "def": 1,
+      "use": 5
+     },
+     {
+      "key": "dsaved:2:4",
+      "name": "saved",
+      "def": 2,
+      "use": 4
+     },
+     {
+      "key": "dsaved:2:5",
+      "name": "saved",
+      "def": 2,
+      "use": 5
+     },
+     {
+      "key": "dmonth:3:6",
+      "name": "month",
+      "def": 3,
+      "use": 6
+     },
+     {
+      "key": "dmonth:3:11",
+      "name": "month",
+      "def": 3,
+      "use": 11
+     },
+     {
+      "key": "dsaved:5:4",
+      "name": "saved",
+      "def": 5,
+      "use": 4
+     },
+     {
+      "key": "dsaved:5:5",
+      "name": "saved",
+      "def": 5,
+      "use": 5
+     },
+     {
+      "key": "dmonth:6:6",
+      "name": "month",
+      "def": 6,
+      "use": 6
+     },
+     {
+      "key": "dmonth:6:7",
+      "name": "month",
+      "def": 6,
+      "use": 7
+     },
+     {
+      "key": "dmonth:6:11",
+      "name": "month",
+      "def": 6,
+      "use": 11
+     }
+    ]
+   },
+   "runs": [
+    {
+     "args": [
+      1,
+      1
+     ],
+     "outcome": "1",
+     "hits": [
+      "b2F",
+      "b2T",
+      "b5F",
+      "dgoal:1:4",
+      "dmonth:3:6",
+      "dmonth:6:11",
+      "dmonth:6:7",
+      "dsaved:2:4",
+      "dsaved:2:5",
+      "dsaved:5:4",
+      "dsaving:1:5",
+      "k0F",
+      "k0T",
+      "k1F",
+      "p2T5F",
+      "s0",
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5",
+      "s7"
+     ]
+    },
+    {
+     "args": [
+      0,
+      0
+     ],
+     "outcome": "0",
+     "hits": [
+      "b2F",
+      "dgoal:1:4",
+      "dmonth:3:11",
+      "dsaved:2:4",
+      "k0F",
+      "p2F",
+      "s0",
+      "s1",
+      "s2",
+      "s7"
+     ]
+    }
+   ]
+  }
+ ],
  "bools": [
   {
    "text": "c1",
@@ -860,7 +3911,8 @@
       "from": "85",
       "to": "84"
      }
-    ]
+    ],
+    "equivalent": []
    }
   },
   {
@@ -1025,7 +4077,8 @@
       "from": "85",
       "to": "84"
      }
-    ]
+    ],
+    "equivalent": []
    }
   },
   {
@@ -1334,7 +4387,8 @@
       "from": "85",
       "to": "84"
      }
-    ]
+    ],
+    "equivalent": []
    }
   },
   {
@@ -1761,6 +4815,20 @@
       "kind": "constant",
       "from": "5",
       "to": "6"
+     }
+    ],
+    "equivalent": [
+     {
+      "line": 6,
+      "kind": "operator",
+      "from": ">",
+      "to": ">="
+     },
+     {
+      "line": 6,
+      "kind": "constant",
+      "from": "5",
+      "to": "4"
      }
     ]
    }
@@ -2430,6 +5498,866 @@
      ]
     ],
     "extra": 2
+   }
+  },
+  {
+   "name": "nothing covered",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "coverage",
+    "preset": "coverage-branches",
+    "program": "fn grade(points, absences) {\n    if (absences > 20) {\n        return 1;\n    }\n    if (points >= 85) {\n        return 5;\n    } else if (points >= 70) {\n        return 4;\n    }\n    return 2;\n}",
+    "inputs": [
+     {
+      "name": "points",
+      "type": "int",
+      "min": 0,
+      "max": 100
+     },
+     {
+      "name": "absences",
+      "type": "int",
+      "min": 0,
+      "max": 200
+     }
+    ],
+    "task": {
+     "criterion": "branches",
+     "maxTests": 4
+    }
+   },
+   "response": {},
+   "result": {
+    "kind": "coverage",
+    "fraction": 0,
+    "tests": [],
+    "criterion": "branches",
+    "covered": 0,
+    "total": 6,
+    "needed": 6,
+    "summary": [
+     {
+      "criterion": "statements",
+      "covered": 0,
+      "total": 7
+     },
+     {
+      "criterion": "branches",
+      "covered": 0,
+      "total": 6
+     },
+     {
+      "criterion": "conditions",
+      "covered": 0,
+      "total": 6
+     },
+     {
+      "criterion": "paths",
+      "covered": 0,
+      "total": 4
+     },
+     {
+      "criterion": "defuse",
+      "covered": 0,
+      "total": 3
+     }
+    ],
+    "missing": [
+     {
+      "key": "b0T",
+      "line": 2,
+      "value": true
+     },
+     {
+      "key": "b0F",
+      "line": 2,
+      "value": false
+     },
+     {
+      "key": "b2T",
+      "line": 5,
+      "value": true
+     },
+     {
+      "key": "b2F",
+      "line": 5,
+      "value": false
+     },
+     {
+      "key": "b4T",
+      "line": 7,
+      "value": true
+     },
+     {
+      "key": "b4F",
+      "line": 7,
+      "value": false
+     }
+    ],
+    "hits": []
+   }
+  },
+  {
+   "name": "all branches, an invalid and an extra test",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "coverage",
+    "preset": "coverage-branches",
+    "program": "fn grade(points, absences) {\n    if (absences > 20) {\n        return 1;\n    }\n    if (points >= 85) {\n        return 5;\n    } else if (points >= 70) {\n        return 4;\n    }\n    return 2;\n}",
+    "inputs": [
+     {
+      "name": "points",
+      "type": "int",
+      "min": 0,
+      "max": 100
+     },
+     {
+      "name": "absences",
+      "type": "int",
+      "min": 0,
+      "max": 200
+     }
+    ],
+    "task": {
+     "criterion": "branches",
+     "maxTests": 4
+    }
+   },
+   "response": {
+    "tests": [
+     {
+      "in": [
+       90,
+       0
+      ]
+     },
+     {
+      "in": [
+       101,
+       0
+      ]
+     },
+     {
+      "in": [
+       0,
+       21
+      ]
+     },
+     {
+      "in": [
+       75,
+       0
+      ]
+     },
+     {
+      "in": [
+       10,
+       0
+      ]
+     },
+     {
+      "in": [
+       1,
+       1
+      ]
+     }
+    ]
+   },
+   "result": {
+    "kind": "coverage",
+    "fraction": 1,
+    "tests": [
+     {
+      "args": [
+       90,
+       0
+      ],
+      "status": "ok",
+      "actual": "5"
+     },
+     {
+      "args": [
+       101,
+       0
+      ],
+      "status": "invalid",
+      "actual": null
+     },
+     {
+      "args": [
+       0,
+       21
+      ],
+      "status": "ok",
+      "actual": "1"
+     },
+     {
+      "args": [
+       75,
+       0
+      ],
+      "status": "ok",
+      "actual": "4"
+     },
+     {
+      "args": [
+       10,
+       0
+      ],
+      "status": "ok",
+      "actual": "2"
+     },
+     {
+      "args": [
+       1,
+       1
+      ],
+      "status": "extra",
+      "actual": null
+     }
+    ],
+    "criterion": "branches",
+    "covered": 6,
+    "total": 6,
+    "needed": 6,
+    "summary": [
+     {
+      "criterion": "statements",
+      "covered": 7,
+      "total": 7
+     },
+     {
+      "criterion": "branches",
+      "covered": 6,
+      "total": 6
+     },
+     {
+      "criterion": "conditions",
+      "covered": 6,
+      "total": 6
+     },
+     {
+      "criterion": "paths",
+      "covered": 4,
+      "total": 4
+     },
+     {
+      "criterion": "defuse",
+      "covered": 3,
+      "total": 3
+     }
+    ],
+    "missing": [],
+    "hits": [
+     "b0F",
+     "b0T",
+     "b2F",
+     "b2T",
+     "b4F",
+     "b4T",
+     "dabsences:1:2",
+     "dpoints:1:5",
+     "dpoints:1:7",
+     "k0F",
+     "k0T",
+     "k1F",
+     "k1T",
+     "k2F",
+     "k2T",
+     "p0F2F4F",
+     "p0F2F4T",
+     "p0F2T",
+     "p0T",
+     "s0",
+     "s1",
+     "s2",
+     "s3",
+     "s4",
+     "s5",
+     "s6"
+    ]
+   }
+  },
+  {
+   "name": "some conditions",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "coverage",
+    "preset": "coverage-conditions",
+    "program": "fn loan(age, income, debt) {\n    if (age >= 18 && (income >= 500 || debt == 0)) {\n        return 1;\n    }\n    return 0;\n}",
+    "inputs": [
+     {
+      "name": "age",
+      "type": "int",
+      "min": 0,
+      "max": 120
+     },
+     {
+      "name": "income",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+     },
+     {
+      "name": "debt",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+     }
+    ],
+    "task": {
+     "criterion": "conditions",
+     "maxTests": 4
+    }
+   },
+   "response": {
+    "tests": [
+     {
+      "in": [
+       17,
+       0,
+       0
+      ]
+     },
+     {
+      "in": [
+       18,
+       600,
+       0
+      ]
+     }
+    ]
+   },
+   "result": {
+    "kind": "coverage",
+    "fraction": 0.5,
+    "tests": [
+     {
+      "args": [
+       17,
+       0,
+       0
+      ],
+      "status": "ok",
+      "actual": "0"
+     },
+     {
+      "args": [
+       18,
+       600,
+       0
+      ],
+      "status": "ok",
+      "actual": "1"
+     }
+    ],
+    "criterion": "conditions",
+    "covered": 3,
+    "total": 6,
+    "needed": 6,
+    "summary": [
+     {
+      "criterion": "statements",
+      "covered": 3,
+      "total": 3
+     },
+     {
+      "criterion": "branches",
+      "covered": 2,
+      "total": 2
+     },
+     {
+      "criterion": "conditions",
+      "covered": 3,
+      "total": 6
+     },
+     {
+      "criterion": "paths",
+      "covered": 2,
+      "total": 2
+     },
+     {
+      "criterion": "defuse",
+      "covered": 2,
+      "total": 3
+     }
+    ],
+    "missing": [
+     {
+      "key": "k1F",
+      "line": 2,
+      "text": "income >= 500",
+      "value": false
+     },
+     {
+      "key": "k2T",
+      "line": 2,
+      "text": "debt == 0",
+      "value": true
+     },
+     {
+      "key": "k2F",
+      "line": 2,
+      "text": "debt == 0",
+      "value": false
+     }
+    ],
+    "hits": [
+     "b0F",
+     "b0T",
+     "dage:1:2",
+     "dincome:1:2",
+     "k0F",
+     "k0T",
+     "k1T",
+     "p0F",
+     "p0T",
+     "s0",
+     "s1",
+     "s2"
+    ]
+   }
+  },
+  {
+   "name": "some paths",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "coverage",
+    "preset": "coverage-paths",
+    "program": "fn price(total, member) {\n    let pay = total;\n    if (member == 1) {\n        pay = pay * 90 / 100;\n    }\n    if (pay < 3000) {\n        pay = pay + 300;\n    }\n    return pay;\n}",
+    "inputs": [
+     {
+      "name": "total",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+     },
+     {
+      "name": "member",
+      "type": "int",
+      "min": 0,
+      "max": 1
+     }
+    ],
+    "task": {
+     "criterion": "paths",
+     "maxTests": 4
+    }
+   },
+   "response": {
+    "tests": [
+     {
+      "in": [
+       1000,
+       1
+      ]
+     },
+     {
+      "in": [
+       5000,
+       0
+      ]
+     }
+    ]
+   },
+   "result": {
+    "kind": "coverage",
+    "fraction": 0.5,
+    "tests": [
+     {
+      "args": [
+       1000,
+       1
+      ],
+      "status": "ok",
+      "actual": "1200"
+     },
+     {
+      "args": [
+       5000,
+       0
+      ],
+      "status": "ok",
+      "actual": "5000"
+     }
+    ],
+    "criterion": "paths",
+    "covered": 2,
+    "total": 4,
+    "needed": 4,
+    "summary": [
+     {
+      "criterion": "statements",
+      "covered": 6,
+      "total": 6
+     },
+     {
+      "criterion": "branches",
+      "covered": 4,
+      "total": 4
+     },
+     {
+      "criterion": "conditions",
+      "covered": 4,
+      "total": 4
+     },
+     {
+      "criterion": "paths",
+      "covered": 2,
+      "total": 4
+     },
+     {
+      "criterion": "defuse",
+      "covered": 8,
+      "total": 10
+     }
+    ],
+    "missing": [
+     {
+      "key": "p1F3T",
+      "steps": [
+       {
+        "line": 3,
+        "value": false
+       },
+       {
+        "line": 6,
+        "value": true
+       }
+      ]
+     },
+     {
+      "key": "p1T3F",
+      "steps": [
+       {
+        "line": 3,
+        "value": true
+       },
+       {
+        "line": 6,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "hits": [
+     "b1F",
+     "b1T",
+     "b3F",
+     "b3T",
+     "dmember:1:3",
+     "dpay:2:4",
+     "dpay:2:6",
+     "dpay:2:9",
+     "dpay:4:6",
+     "dpay:4:7",
+     "dpay:7:9",
+     "dtotal:1:2",
+     "k0F",
+     "k0T",
+     "k1F",
+     "k1T",
+     "p1F3F",
+     "p1T3T",
+     "s0",
+     "s1",
+     "s2",
+     "s3",
+     "s4",
+     "s5"
+    ]
+   }
+  },
+  {
+   "name": "some pairs",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "coverage",
+    "preset": "coverage-defuse",
+    "program": "fn months(goal, saving) {\n    let saved = 0;\n    let month = 0;\n    while (saved < goal) {\n        saved = saved + saving;\n        month = month + 1;\n        if (month == 12) {\n            return -1;\n        }\n    }\n    return month;\n}",
+    "inputs": [
+     {
+      "name": "goal",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+     },
+     {
+      "name": "saving",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+     }
+    ],
+    "task": {
+     "criterion": "defuse",
+     "maxTests": 4
+    }
+   },
+   "response": {
+    "tests": [
+     {
+      "in": [
+       0,
+       0
+      ]
+     },
+     {
+      "in": [
+       100,
+       100
+      ]
+     }
+    ]
+   },
+   "result": {
+    "kind": "coverage",
+    "fraction": 0.8181818181818182,
+    "tests": [
+     {
+      "args": [
+       0,
+       0
+      ],
+      "status": "ok",
+      "actual": "0"
+     },
+     {
+      "args": [
+       100,
+       100
+      ],
+      "status": "ok",
+      "actual": "1"
+     }
+    ],
+    "criterion": "defuse",
+    "covered": 9,
+    "total": 11,
+    "needed": 11,
+    "summary": [
+     {
+      "criterion": "statements",
+      "covered": 7,
+      "total": 8
+     },
+     {
+      "criterion": "branches",
+      "covered": 3,
+      "total": 4
+     },
+     {
+      "criterion": "conditions",
+      "covered": 3,
+      "total": 4
+     },
+     {
+      "criterion": "paths",
+      "covered": 2,
+      "total": 3
+     },
+     {
+      "criterion": "defuse",
+      "covered": 9,
+      "total": 11
+     }
+    ],
+    "missing": [
+     {
+      "key": "dsaved:5:5",
+      "name": "saved",
+      "def": 5,
+      "use": 5
+     },
+     {
+      "key": "dmonth:6:6",
+      "name": "month",
+      "def": 6,
+      "use": 6
+     }
+    ],
+    "hits": [
+     "b2F",
+     "b2T",
+     "b5F",
+     "dgoal:1:4",
+     "dmonth:3:11",
+     "dmonth:3:6",
+     "dmonth:6:11",
+     "dmonth:6:7",
+     "dsaved:2:4",
+     "dsaved:2:5",
+     "dsaved:5:4",
+     "dsaving:1:5",
+     "k0F",
+     "k0T",
+     "k1F",
+     "p2F",
+     "p2T5F",
+     "s0",
+     "s1",
+     "s2",
+     "s3",
+     "s4",
+     "s5",
+     "s7"
+    ]
+   }
+  },
+  {
+   "name": "all pairs",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "coverage",
+    "preset": "coverage-defuse",
+    "program": "fn months(goal, saving) {\n    let saved = 0;\n    let month = 0;\n    while (saved < goal) {\n        saved = saved + saving;\n        month = month + 1;\n        if (month == 12) {\n            return -1;\n        }\n    }\n    return month;\n}",
+    "inputs": [
+     {
+      "name": "goal",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+     },
+     {
+      "name": "saving",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+     }
+    ],
+    "task": {
+     "criterion": "defuse",
+     "maxTests": 4
+    }
+   },
+   "response": {
+    "tests": [
+     {
+      "in": [
+       0,
+       0
+      ]
+     },
+     {
+      "in": [
+       100,
+       100
+      ]
+     },
+     {
+      "in": [
+       200,
+       100
+      ]
+     },
+     {
+      "in": [
+       100,
+       0
+      ]
+     }
+    ]
+   },
+   "result": {
+    "kind": "coverage",
+    "fraction": 1,
+    "tests": [
+     {
+      "args": [
+       0,
+       0
+      ],
+      "status": "ok",
+      "actual": "0"
+     },
+     {
+      "args": [
+       100,
+       100
+      ],
+      "status": "ok",
+      "actual": "1"
+     },
+     {
+      "args": [
+       200,
+       100
+      ],
+      "status": "ok",
+      "actual": "2"
+     },
+     {
+      "args": [
+       100,
+       0
+      ],
+      "status": "ok",
+      "actual": "-1"
+     }
+    ],
+    "criterion": "defuse",
+    "covered": 11,
+    "total": 11,
+    "needed": 11,
+    "summary": [
+     {
+      "criterion": "statements",
+      "covered": 8,
+      "total": 8
+     },
+     {
+      "criterion": "branches",
+      "covered": 4,
+      "total": 4
+     },
+     {
+      "criterion": "conditions",
+      "covered": 4,
+      "total": 4
+     },
+     {
+      "criterion": "paths",
+      "covered": 2,
+      "total": 3
+     },
+     {
+      "criterion": "defuse",
+      "covered": 11,
+      "total": 11
+     }
+    ],
+    "missing": [],
+    "hits": [
+     "b2F",
+     "b2T",
+     "b5F",
+     "b5T",
+     "dgoal:1:4",
+     "dmonth:3:11",
+     "dmonth:3:6",
+     "dmonth:6:11",
+     "dmonth:6:6",
+     "dmonth:6:7",
+     "dsaved:2:4",
+     "dsaved:2:5",
+     "dsaved:5:4",
+     "dsaved:5:5",
+     "dsaving:1:5",
+     "k0F",
+     "k0T",
+     "k1F",
+     "k1T",
+     "p2F",
+     "p2T5F",
+     "s0",
+     "s1",
+     "s2",
+     "s3",
+     "s4",
+     "s5",
+     "s6",
+     "s7"
+    ]
    }
   }
  ]

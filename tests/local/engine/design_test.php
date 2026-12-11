@@ -30,6 +30,7 @@ namespace qtype_testlab\local\engine;
  *
  * @covers \qtype_testlab\local\engine\tl
  * @covers \qtype_testlab\local\engine\mutate
+ * @covers \qtype_testlab\local\engine\coverage
  * @covers \qtype_testlab\local\engine\boolexpr
  * @covers \qtype_testlab\local\engine\design
  */
@@ -63,6 +64,23 @@ final class design_test extends \basic_testcase {
             $this->assertEquals(self::plain($case->error), $parsed['error'], $case->name);
             foreach ($case->runs as $run) {
                 $this->assertSame($run->outcome, tl::run($parsed['program'], $run->args), $case->name);
+            }
+        }
+    }
+
+    /**
+     * The same items to cover, and the same of them covered by the same runs.
+     */
+    public function test_coverage(): void {
+        foreach (self::vectors('coverage') as $case) {
+            $analysis = coverage::analyse(tl::parse($case->source)['program']);
+            $this->assertEquals(self::plain($case->items), $analysis['items'], $case->name);
+            foreach ($case->runs as $run) {
+                $hits = [];
+                $this->assertSame($run->outcome, tl::run($analysis['program'], $run->args, $hits), $case->name);
+                $keys = array_keys($hits);
+                sort($keys, SORT_STRING);
+                $this->assertSame($run->hits, $keys, $case->name);
             }
         }
     }

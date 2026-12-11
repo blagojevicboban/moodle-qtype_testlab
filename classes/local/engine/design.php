@@ -36,17 +36,20 @@ class design {
     public const MAX_ROWS = 200;
 
     /**
-     * The kind of a design scenario.
+     * The kind of a scenario of the modules design and coverage.
      *
      * @param \stdClass $config
-     * @return string mutation_kill, bva, table or pairwise
+     * @return string mutation_kill, bva, table, pairwise or coverage
      */
     public static function kind(\stdClass $config): string {
+        if (($config->module ?? '') === 'coverage') {
+            return 'coverage';
+        }
         return $config->task->kind ?? 'mutation_kill';
     }
 
     /**
-     * Grade a response to a valid design scenario.
+     * Grade a response to a valid scenario of the module design or coverage.
      *
      * @param \stdClass $config
      * @param mixed $response decoded JSON
@@ -60,6 +63,7 @@ class design {
             'bva' => self::bva($config, $response),
             'table' => self::table($config->task, $response),
             'pairwise' => self::pairwise($config->task, $response),
+            'coverage' => self::coverage($config, $response),
         };
         return ['kind' => $kind] + $result;
     }
@@ -136,7 +140,9 @@ class design {
             }
             $counted++;
             $actual = $program === null ? null : tl::run($program, $values);
-            $ok = $actual === null || self::is_expected($test['expect'] ?? null, $actual);
+            // For coverage only the inputs matter.
+            $ok = $actual === null || ($config->module ?? '') === 'coverage'
+                || self::is_expected($test['expect'] ?? null, $actual);
             $list[] = ['args' => $values, 'status' => $ok ? 'ok' : 'wrong', 'actual' => $actual];
         }
         return $list;
@@ -155,7 +161,9 @@ class design {
         $tests = self::check_tests($config, $program, $response['tests'] ?? null, (int) ($task->maxTests ?? self::MAX_ROWS));
         $good = array_filter($tests, fn($test) => $test['status'] === 'ok');
         $seed = (int) ($config->meta->seed ?? 0);
-        $made = mutate::mutants($program, $config->inputs, (int) ($task->mutants ?? 10), $seed);
+        $found = mutate::analyse($program, $config->inputs, (int) ($task->mutants ?? 10), $seed);
+        $made = $found['mutants'];
+        $describe = fn($m) => ['line' => $m['line'], 'kind' => $m['kind'], 'from' => $m['from'], 'to' => $m['to']];
         $killedlist = [];
         foreach ($made as $mutant) {
             $killed = false;
@@ -175,8 +183,54 @@ class design {
             'killed' => $killed,
             'needed' => $needed,
             'killedlist' => $killedlist,
-            'mutants' => array_map(fn($m) => ['line' => $m['line'], 'kind' => $m['kind'], 'from' => $m['from'],
-                'to' => $m['to']], $made),
+            'mutants' => array_map($describe, $made),
+            'equivalent' => array_map($describe, $found['equivalent']),
+        ];
+    }
+
+    /**
+     * Test cases that must cover the program.
+     *
+     * @param \stdClass $config
+     * @param array $response
+     * @return array
+     */
+    private static function coverage(\stdClass $config, array $response): array {
+        $task = $config->task;
+        $analysis = coverage::analyse(tl::parse($config->program)['program']);
+        $items = $analysis['items'];
+        $max = (int) ($task->maxTests ?? self::MAX_ROWS);
+        $tests = self::check_tests($config, null, $response['tests'] ?? null, $max);
+        $hits = [];
+        foreach ($tests as &$test) {
+            if ($test['status'] === 'ok') {
+                $test['actual'] = tl::run($analysis['program'], $test['args'], $hits);
+            }
+        }
+        unset($test);
+        $count = fn($name) => count(array_filter($items[$name], fn($item) => isset($hits[$item['key']])));
+        $criterion = $task->criterion;
+        $total = count($items[$criterion]);
+        $covered = $count($criterion);
+        $needed = intdiv($total * (int) ($task->target ?? 100) + 99, 100);
+        $summary = [];
+        foreach (coverage::CRITERIA as $name) {
+            if (!empty($items[$name])) {
+                $summary[] = ['criterion' => $name, 'covered' => $count($name), 'total' => count($items[$name])];
+            }
+        }
+        $keys = array_map('strval', array_keys($hits));
+        sort($keys, SORT_STRING);
+        return [
+            'fraction' => $needed ? min($covered, $needed) / $needed : 0,
+            'tests' => $tests,
+            'criterion' => $criterion,
+            'covered' => $covered,
+            'total' => $total,
+            'needed' => $needed,
+            'summary' => $summary,
+            'missing' => array_values(array_filter($items[$criterion], fn($item) => !isset($hits[$item['key']]))),
+            'hits' => $keys,
         ];
     }
 

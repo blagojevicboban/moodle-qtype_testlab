@@ -36,7 +36,8 @@ class feedback {
     protected const MAX_NAMED = 10;
 
     /** Why a response gets no mark, as the endings of the reason_ strings of filter_testlab. */
-    protected const REASONS = ['timeout', 'error', 'only', 'skip', 'notests', 'failing', 'noassert', 'equivalent', 'setup'];
+    protected const REASONS = ['timeout', 'error', 'only', 'skip', 'notests', 'failing', 'noassert', 'equivalent', 'setup',
+        'coverage'];
 
     /**
      * Build the context.
@@ -69,6 +70,12 @@ class feedback {
         // An error of a hidden file would quote it.
         $errors = array_values(array_filter($report['errors'] ?? [], fn($e) => !in_array($e['file'] ?? '', $hidden, true)));
         $logs = $hidden ? [] : ($report['logs'] ?? []);
+        $coverage = array_map(fn($file) => [
+            'file' => (string) ($file['file'] ?? ''),
+            'statements' => (int) ($file['statements'][0] ?? 0) . '/' . (int) ($file['statements'][1] ?? 0),
+            'branches' => (int) ($file['branches'][0] ?? 0) . '/' . (int) ($file['branches'][1] ?? 0),
+            'lines' => implode(', ', array_map('intval', $file['lines'] ?? [])),
+        ], array_values($report['coverage'] ?? []));
         return [
             'ok' => !$timeout && !$errors && !$failed && $passed > 0,
             'summary' => $timeout ? self::text('result_timeout') : self::text('result_summary', [
@@ -81,6 +88,8 @@ class feedback {
             'errors' => $errors,
             'haslogs' => (bool) $logs,
             'logs' => implode("\n", $logs),
+            'hascoverage' => (bool) $coverage,
+            'coverage' => $coverage,
             'grade' => self::grade($result),
         ];
     }
@@ -96,8 +105,12 @@ class feedback {
         $task = $config->task ?? new \stdClass();
         $lines = [];
         $add = function (bool $ok, string $key, array $values = []) use (&$lines) {
-            $lines[] = ['ok' => $ok, 'text' => self::text($key, $values)];
+            $lines[] = ['ok' => $ok, 'info' => false, 'text' => self::text($key, $values)];
         };
+        $note = function (string $text) use (&$lines) {
+            $lines[] = ['ok' => false, 'info' => true, 'text' => $text];
+        };
+        $change = fn($mutant) => self::text('design_mutant_' . $mutant['kind'], $mutant);
         $tests = $grade['tests'] ?? [];
         $wrong = count(array_filter($tests, fn($test) => $test['status'] !== 'ok'));
         if ($wrong) {
@@ -111,14 +124,57 @@ class feedback {
         if ($grade['kind'] === 'mutation_kill') {
             $add($grade['killed'] >= $grade['needed'], 'design_killed', ['killed' => $grade['killed'],
                 'mutants' => count($grade['killedlist']), 'needed' => $grade['needed']]);
+            $score = self::percent($grade['killed'], count($grade['killedlist']));
+            $note(self::text('design_mutation_score', ['score' => $score]));
             foreach ($grade['killedlist'] as $i => $killed) {
                 $text = self::text($killed ? 'design_mutant_killed' : 'design_mutant_survived', ['n' => $i + 1]);
                 // The change would give a hidden program away.
                 if (empty($task->hidden)) {
-                    $mutant = $grade['mutants'][$i];
-                    $text .= ' (' . self::text('design_mutant_' . $mutant['kind'], $mutant) . ')';
+                    $text .= ' (' . $change($grade['mutants'][$i]) . ')';
                 }
-                $lines[] = ['ok' => $killed, 'text' => $text];
+                $lines[] = ['ok' => $killed, 'info' => false, 'text' => $text];
+            }
+            if ($grade['equivalent']) {
+                $note(self::text('design_equivalent', ['count' => count($grade['equivalent'])]));
+                if (empty($task->hidden)) {
+                    foreach (array_slice($grade['equivalent'], 0, self::MAX_NAMED) as $mutant) {
+                        $note(self::text('design_equivalent_item', ['change' => $change($mutant)]));
+                    }
+                }
+            }
+        } else if ($grade['kind'] === 'coverage') {
+            $share = fn($one) => ['criterion' => self::text('cov_' . $one['criterion']), 'covered' => $one['covered'],
+                'total' => $one['total'], 'percent' => self::percent($one['covered'], $one['total'])];
+            $add(
+                $grade['covered'] >= $grade['needed'],
+                'design_cov_result',
+                $share($grade) + ['needed' => $grade['needed']]
+            );
+            foreach ($grade['summary'] as $one) {
+                if ($one['criterion'] !== $grade['criterion']) {
+                    $note(self::text('design_cov_summary', $share($one)));
+                }
+            }
+            foreach (array_slice($grade['missing'], 0, self::MAX_NAMED) as $item) {
+                $value = !empty($item['value']) ? 'true' : 'false';
+                match ($grade['criterion']) {
+                    'statements' => $add(false, 'design_miss_statement', ['line' => $item['line']]),
+                    'branches' => $add(false, 'design_miss_branch_' . $value, ['line' => $item['line']]),
+                    'conditions' => $add(
+                        false,
+                        'design_miss_condition_' . $value,
+                        ['line' => $item['line'], 'text' => $item['text']]
+                    ),
+                    'paths' => $add(false, 'design_miss_path', ['path' => self::path($item['steps'])]),
+                    'defuse' => $add(
+                        false,
+                        'design_miss_defuse',
+                        ['name' => $item['name'], 'def' => $item['def'], 'use' => $item['use']]
+                    ),
+                };
+            }
+            if (count($grade['missing']) > self::MAX_NAMED) {
+                $add(false, 'design_morecoverage', ['count' => count($grade['missing']) - self::MAX_NAMED]);
             }
         } else if ($grade['kind'] === 'bva') {
             foreach ($grade['inputs'] as $input) {
@@ -168,6 +224,28 @@ class feedback {
             'score' => self::text('design_score', ['score' => (int) floor($grade['fraction'] * 100 + 1e-9)]),
             'lines' => $lines,
         ];
+    }
+
+    /**
+     * Whole percent of a part.
+     *
+     * @param int $part
+     * @param int $total
+     * @return int
+     */
+    protected static function percent(int $part, int $total): int {
+        return $total ? intdiv($part * 100, $total) : 0;
+    }
+
+    /**
+     * A path as the line and outcome of every decision.
+     *
+     * @param array[] $steps of line and value
+     * @return string
+     */
+    protected static function path(array $steps): string {
+        $words = array_map(fn($s) => $s['line'] . ' ' . self::text($s['value'] ? 'design_yes' : 'design_no'), $steps);
+        return $words ? implode(', ', $words) : '-';
     }
 
     /**

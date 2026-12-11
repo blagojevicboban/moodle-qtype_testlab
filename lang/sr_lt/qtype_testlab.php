@@ -23,6 +23,7 @@
  */
 
 $string['cachedef_results'] = 'Rezultati ocenjenih odgovora';
+$string['check_coverage'] = 'Pokrivenost: test slučajevi koji pokrivaju program';
 $string['check_design_bva'] = 'Dizajn testova: klase ekvivalencije i granične vrednosti';
 $string['check_design_pairwise'] = 'Dizajn testova: parovi vrednosti';
 $string['check_design_table'] = 'Dizajn testova: tabela odlučivanja ili uzročno-posledični graf';
@@ -42,7 +43,9 @@ task.mutants: pokvarene verzije, svaka {"file", "find", "replace"} ili {"file", 
 
 task.equivalent: ispravan kod napisan drugačije, na kome testovi takođe moraju da prođu.
 
-task.killAtLeast: broj mutanata potreban za sve bodove (svi, ako se izostavi).';
+task.killAtLeast: broj mutanata potreban za sve bodove (svi, ako se izostavi).
+
+task.minBranchCoverage: procenat grana u src/ koje testovi moraju da pokriju.';
 $string['error_change'] = 'Ova izmena ne odgovara svojoj datoteci (find se mora javiti tačno jednom): {$a}.';
 $string['error_checktype'] = 'Izaberite šta se ocenjuje.';
 $string['error_config'] = 'Zadatak nije ispravan: {$a}.';
@@ -61,7 +64,7 @@ $string['norunner'] = 'CodeLab runner nije podešen (Administracija sajta, Dodac
 $string['notgraded'] = 'Testovi nisu mogli da se pokrenu na serveru. Ovaj odgovor ocenjuje nastavnik.';
 $string['pleasewrite'] = 'Upiši odgovor pre predaje.';
 $string['pluginname'] = 'TestLab';
-$string['pluginname_help'] = 'Učenik piše jedinične testove u JavaScriptu ili kod koji treba da ih prođe, ili dizajnira test slučajeve: klase ekvivalencije, tabele odlučivanja, parove vrednosti i testove koji ubijaju mutante.';
+$string['pluginname_help'] = 'Učenik piše jedinične testove u JavaScriptu ili kod koji treba da ih prođe, ili osmišljava test slučajeve: klase ekvivalencije, tabele odlučivanja, parove vrednosti, testove koji ubijaju mutante i testove koji pokrivaju program.';
 $string['pluginnameadding'] = 'Dodavanje TestLab pitanja';
 $string['pluginnameediting'] = 'Izmena TestLab pitanja';
 $string['pluginnamesummary'] = 'Testiranje softvera: dizajn testova koji se ocenjuje na serveru i jedinično testiranje JavaScripta.';

@@ -296,4 +296,22 @@ final class question_test extends \advanced_testcase {
             $this->assertNotEmpty(feedback::design_context($config, $grade)['lines'], $check);
         }
     }
+
+    /**
+     * The feedback of coverage names what no test case covers.
+     */
+    public function test_coverage_feedback(): void {
+        $this->resetAfterTest();
+        $config = self::design_question('coverage')->get_scenario();
+        $this->assertSame($config->program, exercise::client_config($config)->program);
+        $answer = json_decode('{"tests":[{"in":[3]}]}');
+        $context = feedback::design_context($config, \qtype_testlab\local\engine\design::grade($config, $answer));
+        $this->assertSame('Score: 50%', $context['score']);
+        $text = implode(' ', array_column($context['lines'], 'text'));
+        $this->assertStringContainsString('Branch coverage: 1 of 2 (50%)', $text);
+        $this->assertStringContainsString('Line 1: the decision is never false.', $text);
+        $this->assertSame([], exercise::errors('coverage', json_encode($config), ''));
+        $errors = exercise::errors('mutation_kill', json_encode($config), '');
+        $this->assertSame('error_module', $errors['config'][0]);
+    }
 }

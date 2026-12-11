@@ -46,6 +46,7 @@ class runner {
         'acorn' => 'thirdparty/acorn/acorn.js',
         'transform' => 'runtime/transform.js',
         'build' => 'runtime/build.js',
+        'cover' => 'runtime/cover.js',
         'jest' => 'runtime/jest.js',
     ];
 
