@@ -118,7 +118,8 @@ class schema {
             'program' => [$design, fn($v) => self::is_text($v, 1, 20000)],
             'inputs' => [$design, fn($v) => self::is_inputs($v)],
             'files' => [$jest, fn($v) => self::is_files($v)],
-            'task' => [false, $design ? fn($v) => self::is_design_task($v) : $isobject],
+            'task' => [false, $design ? fn($v) => self::is_design_task($v)
+                : ($jest ? fn($v) => self::is_jest_task($v, $data['files'] ?? null) : $isobject)],
             'constraints' => [false, $jest ? fn($v) => self::is_jest_constraints($v, $data['files'] ?? null) : $isobject],
         ];
         foreach ($fields as $key => [$required, $test]) {
@@ -162,7 +163,8 @@ class schema {
     }
 
     /**
-     * The files of a unit testing exercise: at most 16, at least one under src/ and one under tests/.
+     * The files of a unit testing exercise: at most 16, at least one under src/ and one test file (tests/*.test.js or
+     * *.spec.js).
      *
      * @param mixed $files
      * @return bool
@@ -176,6 +178,7 @@ class schema {
             return false;
         }
         $folders = [];
+        $tests = false;
         foreach ($files as $path => $content) {
             if (!preg_match('~^(src|tests)/[a-z0-9_][a-z0-9_.-]{0,59}\.js\z~', (string) $path, $match)) {
                 return false;
@@ -184,8 +187,80 @@ class schema {
                 return false;
             }
             $folders[$match[1]] = true;
+            $tests = $tests || preg_match('~^tests/.*\.(test|spec)\.js\z~', (string) $path);
         }
-        return count($folders) === 2;
+        return count($folders) === 2 && $tests;
+    }
+
+    /**
+     * One mutant or equivalent variant: a file under src/ with either its whole new content or one replacement.
+     *
+     * @param mixed $change
+     * @param array $files
+     * @return bool
+     */
+    private static function is_change($change, array $files): bool {
+        if (!($change instanceof \stdClass)) {
+            return false;
+        }
+        $change = (array) $change;
+        $file = $change['file'] ?? null;
+        if (!is_string($file) || !str_starts_with($file, 'src/') || !array_key_exists($file, $files)) {
+            return false;
+        }
+        if (array_key_exists('content', $change)) {
+            return self::only_keys($change, ['file', 'content']) && self::is_text($change['content'], 0, 50000);
+        }
+        return self::only_keys($change, ['file', 'find', 'replace'])
+            && self::is_text($change['find'] ?? null, 1, 5000) && self::is_text($change['replace'] ?? null, 0, 5000);
+    }
+
+    /**
+     * A list of at most so many items that all pass.
+     *
+     * @param mixed $list
+     * @param int $max
+     * @param callable $test
+     * @return bool
+     */
+    private static function is_list($list, int $max, callable $test): bool {
+        if (!is_array($list) || count($list) > $max) {
+            return false;
+        }
+        foreach ($list as $item) {
+            if (!$test($item)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * The task of the unit testing module: all of it optional.
+     *
+     * @param mixed $task
+     * @param mixed $files the files of the same scenario
+     * @return bool
+     */
+    private static function is_jest_task($task, $files): bool {
+        if (!($task instanceof \stdClass)) {
+            return false;
+        }
+        $task = (array) $task;
+        if (!self::only_keys($task, ['mutants', 'equivalent', 'killAtLeast', 'forbid', 'hidden'])) {
+            return false;
+        }
+        $known = $files instanceof \stdClass ? (array) $files : [];
+        $change = fn($item) => self::is_change($item, $known);
+        $word = fn($item) => $item === 'only' || $item === 'skip';
+        $hidden = fn($path) => is_string($path) && str_starts_with($path, 'tests/') && array_key_exists($path, $known);
+        $mutants = $task['mutants'] ?? null;
+        return (!array_key_exists('mutants', $task) || self::is_list($mutants, 20, $change))
+            && (!array_key_exists('equivalent', $task) || self::is_list($task['equivalent'], 10, $change))
+            && (!array_key_exists('killAtLeast', $task)
+                || (is_array($mutants) && self::is_in_range($task['killAtLeast'], 1, count($mutants))))
+            && (!array_key_exists('forbid', $task) || self::is_list($task['forbid'], 2, $word))
+            && (!array_key_exists('hidden', $task) || self::is_list($task['hidden'], 16, $hidden));
     }
 
     /**

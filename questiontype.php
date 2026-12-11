@@ -29,19 +29,27 @@ require_once($CFG->libdir . '/questionlib.php');
 /**
  * The TestLab question type: questions about software testing checked on the server.
  *
- * Version 0.1 holds the server twins of the engine and has no check yet, so it is not offered for new questions.
- *
  * @package    qtype_testlab
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class qtype_testlab extends question_type {
     /**
-     * Hidden from the list of question types until the first check exists.
+     * Extra database fields stored in qtype_testlab_options.
      *
-     * @return string
+     * @return array
      */
-    public function menu_name() {
-        return '';
+    public function extra_question_fields(): array {
+        return ['qtype_testlab_options', 'checktype', 'config', 'solution'];
+    }
+
+    /**
+     * There is no single right answer to show in the response analysis.
+     *
+     * @param stdClass $questiondata
+     * @return array
+     */
+    public function get_possible_responses($questiondata) {
+        return [];
     }
 }

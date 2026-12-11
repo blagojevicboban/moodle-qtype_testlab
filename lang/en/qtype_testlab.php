@@ -22,6 +22,47 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['cachedef_results'] = 'Results of graded responses';
+$string['check_jest_impl'] = 'The student writes the code, your tests grade it';
+$string['check_jest_suite'] = 'The student writes the tests, mutants grade them';
+$string['checktype'] = 'What is graded';
+$string['checktype_help'] = 'Tests: the tests of the student must pass on your code and on its equivalent variants, and fail on your mutants.
+
+Code: the share of your tests that pass on the code of the student. Tests listed in task.hidden are not shown.';
+$string['config'] = 'Exercise (testlab-v1 JSON)';
+$string['config_help'] = 'files: the files under src/ and tests/ (test files end in .test.js or .spec.js).
+
+constraints.editable: the files the student writes (under tests/ when the tests are graded, under src/ when the code is).
+
+task.mutants: broken versions, each {"file", "find", "replace"} or {"file", "content"}; find must occur exactly once.
+
+task.equivalent: correct code written another way, on which the tests must pass too.
+
+task.killAtLeast: mutants needed for the full mark (all of them when left out).';
+$string['error_change'] = 'This change does not fit its file (find must occur exactly once): {$a}.';
+$string['error_checktype'] = 'Choose what is graded.';
+$string['error_config'] = 'The exercise is not valid: {$a}.';
+$string['error_editable'] = 'constraints.editable must list files of the student, all of them under {$a}.';
+$string['error_hidden'] = 'task.hidden is only for questions in which the student writes the code.';
+$string['error_module'] = 'Only unit testing exercises (module jest) can be graded for now, not {$a}.';
+$string['error_nomutants'] = 'Add at least one mutant to task.mutants: without one every test would get the full mark.';
+$string['error_solution'] = 'The solution must be a JSON object with the content of these files: {$a}.';
+$string['error_solutionfails'] = 'The solution does not get the full mark: {$a}';
+$string['noresponse'] = 'No response';
+$string['norunner'] = 'No CodeLab runner is set up (Site administration, Plugins, Question types, TestLab). Students can run the tests in their browser, but you grade this question by hand.';
+$string['notgraded'] = 'The tests could not be run on the server. Your teacher grades this response.';
+$string['pleasewrite'] = 'Write your code before you submit.';
 $string['pluginname'] = 'TestLab';
-$string['pluginname_help'] = 'Questions about software testing checked on the server. The first check comes in version 0.2.';
+$string['pluginname_help'] = 'The student writes JavaScript unit tests, graded by mutants, or code, graded by your tests.';
+$string['pluginnameadding'] = 'Adding a TestLab question';
+$string['pluginnameediting'] = 'Editing a TestLab question';
+$string['pluginnamesummary'] = 'Unit testing in JavaScript: tests graded by mutants, or code graded by tests.';
+$string['practiceonly'] = 'You can run the tests here. Your teacher grades this question.';
 $string['privacy:metadata'] = 'The TestLab question type does not store any personal data.';
+$string['runnersecret'] = 'CodeLab runner secret';
+$string['runnersecret_desc'] = 'The same secret as CODELAB_SECRET of the runner.';
+$string['runnerurl'] = 'CodeLab runner address';
+$string['runnerurl_desc'] = 'For example https://runner.example.com. Unencrypted addresses work only on this computer or in a private network.';
+$string['solution'] = 'Model solution (JSON, optional)';
+$string['solution_help'] = 'The content of the files the student writes, as {"tests/price.test.js": "..."}. With a runner set up, the question is saved only when the solution gets the full mark.';
+$string['testlabheader'] = 'Unit testing exercise';

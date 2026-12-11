@@ -26,18 +26,21 @@
 namespace qtype_testlab;
 
 /**
- * The question type is installed but offers no questions yet.
+ * The question type is offered and its default question is valid.
  *
  * @covers \qtype_testlab
  */
 final class questiontype_test extends \advanced_testcase {
     /**
-     * It is not offered when a question is added.
+     * It is offered when a question is added, and the scenario of a new question can be saved as it is.
      */
-    public function test_not_creatable(): void {
+    public function test_creatable(): void {
         global $CFG;
         require_once($CFG->libdir . '/questionlib.php');
-        $this->assertSame('testlab', \question_bank::get_qtype('testlab')->name());
-        $this->assertArrayNotHasKey('testlab', \question_bank::get_creatable_qtypes());
+        require_once($CFG->dirroot . '/question/type/edit_question_form.php');
+        require_once($CFG->dirroot . '/question/type/testlab/edit_testlab_form.php');
+        $this->assertArrayHasKey('testlab', \question_bank::get_creatable_qtypes());
+        $default = \qtype_testlab_edit_form::default_config();
+        $this->assertSame([], local\exercise::errors('jest_suite', $default, ''));
     }
 }
