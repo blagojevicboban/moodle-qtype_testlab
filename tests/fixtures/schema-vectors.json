@@ -121,5 +121,10 @@
 {"name":"api without files","raw":"{\"schema\":\"testlab-v1\",\"module\":\"api\"}","errors":["files"]},
 {"name":"api without the model of the service","raw":"{\"schema\":\"testlab-v1\",\"module\":\"api\",\"files\":{\"src/other.js\":\"\",\"tests/api.test.js\":\"\"}}","errors":["files"]},
 {"name":"api with a bad task","raw":"{\"schema\":\"testlab-v1\",\"module\":\"api\",\"files\":{\"src/service.js\":\"module.exports = {};\",\"tests/api.test.js\":\"\"},\"task\":{\"killAtLeast\":1}}","errors":["task"]},
-{"name":"api without a test file","raw":"{\"schema\":\"testlab-v1\",\"module\":\"api\",\"files\":{\"src/service.js\":\"\"}}","errors":["files"]}
+{"name":"api without a test file","raw":"{\"schema\":\"testlab-v1\",\"module\":\"api\",\"files\":{\"src/service.js\":\"\"}}","errors":["files"]},
+{"name":"minimal web","raw":"{\"schema\":\"testlab-v1\",\"module\":\"web\",\"files\":{\"src/app.js\":\"module.exports = {routes: {}};\",\"tests/web.test.js\":\"\"}}","errors":[]},
+{"name":"every field of web","raw":"{\"schema\":\"testlab-v1\",\"module\":\"web\",\"files\":{\"src/app.js\":\"module.exports = {routes: {}};\",\"tests/web.test.js\":\"\"},\"preset\":\"web-login\",\"meta\":{\"title\":\"x\",\"seed\":8},\"task\":{\"mutants\":[{\"file\":\"src/app.js\",\"find\":\"routes\",\"replace\":\"x\"}],\"killAtLeast\":1},\"constraints\":{\"editable\":[\"tests/web.test.js\"],\"timeoutMs\":3000}}","errors":[]},
+{"name":"web without files","raw":"{\"schema\":\"testlab-v1\",\"module\":\"web\"}","errors":["files"]},
+{"name":"web without the model of the application","raw":"{\"schema\":\"testlab-v1\",\"module\":\"web\",\"files\":{\"src/service.js\":\"\",\"tests/web.test.js\":\"\"}}","errors":["files"]},
+{"name":"web with a bad task","raw":"{\"schema\":\"testlab-v1\",\"module\":\"web\",\"files\":{\"src/app.js\":\"module.exports = {routes: {}};\",\"tests/web.test.js\":\"\"},\"task\":{\"killAtLeast\":1}}","errors":["task"]}
 ]

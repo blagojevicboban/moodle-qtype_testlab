@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 (2026-12-12)
+
+- New check `web_test`: the student writes tests of a simulated web application; graded on the CodeLab runner as `jest_suite`,
+  with the model of the application in `src/app.js` and its mutants.
+- Needs `filter_testlab` 0.6.0.
+
 ## 0.5.0 (2026-12-11)
 
 - New check `api_test`: the student writes tests of a simulated web service; graded on the CodeLab runner as `jest_suite`,

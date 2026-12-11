@@ -34,13 +34,16 @@ namespace qtype_testlab\local;
 class exercise {
     /** The kinds of check. */
     public const CHECKS = ['jest_suite', 'jest_impl', 'design_bva', 'design_table', 'design_pairwise', 'mutation_kill',
-        'coverage', 'api_test'];
+        'coverage', 'api_test', 'web_test'];
 
     /** The checks graded here, without a runner, and the kind of task each one needs. */
     public const DESIGN_CHECKS = [
         'design_bva' => 'bva', 'design_table' => 'table', 'design_pairwise' => 'pairwise', 'mutation_kill' => 'mutation_kill',
         'coverage' => 'coverage',
     ];
+
+    /** The module of the checks that grade the tests of a suite (the other checks of the module jest are not listed). */
+    public const JEST_MODULES = ['api_test' => 'api', 'web_test' => 'web'];
 
     /** Largest file of a response in characters. */
     public const MAX_FILE = 50000;
@@ -66,7 +69,7 @@ class exercise {
             return ['config' => ['error_config', implode(', ', $parsed['errors'])]];
         }
         $design = $check === 'coverage' ? 'coverage' : 'design';
-        $module = isset(self::DESIGN_CHECKS[$check]) ? $design : ($check === 'api_test' ? 'api' : 'jest');
+        $module = isset(self::DESIGN_CHECKS[$check]) ? $design : self::JEST_MODULES[$check] ?? 'jest';
         if ($config->module !== $module) {
             return ['config' => ['error_module', $module]];
         }
@@ -155,7 +158,7 @@ class exercise {
      */
     protected static function config_error(string $check, \stdClass $config): ?array {
         $editable = self::editable($config);
-        // The student writes the tests of a suite and of a service, and the code of an implementation.
+        // The student writes the tests of a suite, of a service and of an application, and the code of an implementation.
         $folder = $check === 'jest_impl' ? 'src/' : 'tests/';
         $others = array_filter($editable, fn($path) => !str_starts_with($path, $folder));
         if (!$editable || $others) {

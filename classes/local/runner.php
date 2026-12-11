@@ -49,6 +49,7 @@ class runner {
         'cover' => 'runtime/cover.js',
         'jest' => 'runtime/jest.js',
         'service' => 'runtime/service.js',
+        'web' => 'runtime/web.js',
     ];
 
     /** @var callable|null Stands in for the server in unit tests: (check, config, files) => result or null. */
@@ -99,7 +100,7 @@ class runner {
     /**
      * Grade the files of a response. Results are cached, so that a review does not run the tests again.
      *
-     * @param string $check jest_suite, jest_impl or api_test
+     * @param string $check jest_suite, jest_impl, api_test or web_test
      * @param \stdClass $config the scenario of the question
      * @param array $files editable path => content
      * @return array|null the result of testlabBuild.judge(), null when the runner could not grade

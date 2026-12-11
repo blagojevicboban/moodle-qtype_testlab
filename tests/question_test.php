@@ -234,6 +234,40 @@ final class question_test extends \advanced_testcase {
     }
 
     /**
+     * A question about a web application: the model of the application is src/app.js.
+     */
+    public function test_web_question_errors(): void {
+        $web = [
+            'schema' => 'testlab-v1',
+            'module' => 'web',
+            'files' => [
+                'src/app.js' => "module.exports = {routes: {'/': () => null}, start: '/'};",
+                'tests/a.test.js' => '',
+            ],
+            'task' => ['mutants' => [['file' => 'src/app.js', 'find' => "start: '/'", 'replace' => "start: '/x'"]]],
+            'constraints' => ['editable' => ['tests/a.test.js']],
+        ];
+        $errors = fn($config, $check = 'web_test') => exercise::errors($check, json_encode($config), '');
+        $this->assertSame([], $errors($web));
+        $this->assertSame('error_module', $errors($web, 'api_test')['config'][0]);
+        $this->assertSame('error_module', $errors(['module' => 'jest'] + $web)['config'][0]);
+        $others = ['files' => ['src/service.js' => '', 'tests/a.test.js' => '']];
+        $this->assertSame('error_config', $errors($others + $web)['config'][0]);
+        $this->assertSame('error_nomutants', $errors(['task' => ['mutants' => []]] + $web)['config'][0]);
+        $this->assertSame('error_editable', $errors(['constraints' => ['editable' => ['src/app.js']]] + $web)['config'][0]);
+    }
+
+    /**
+     * The result of a web test is shown like that of a test suite, with its mutants.
+     */
+    public function test_web_feedback(): void {
+        $result = self::graded(0.5);
+        $result['check'] = 'web_test';
+        $context = feedback::context($result, []);
+        $this->assertCount(2, $context['grade']['mutants']);
+    }
+
+    /**
      * The result of an API test is shown like that of a test suite, with its mutants.
      */
     public function test_api_feedback(): void {

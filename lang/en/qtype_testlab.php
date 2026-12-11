@@ -31,6 +31,7 @@ $string['check_design_table'] = 'Test design: decision table or cause-effect gra
 $string['check_jest_impl'] = 'The student writes the code, your tests grade it';
 $string['check_jest_suite'] = 'The student writes the tests, mutants grade them';
 $string['check_mutation_kill'] = 'Test design: test cases that kill mutants';
+$string['check_web_test'] = 'Web application: the student writes page tests, mutated applications grade them';
 $string['checktype'] = 'What is graded';
 $string['checktype_help'] = 'Tests: the tests of the student must pass on your code and on its equivalent variants, and fail on your mutants.
 

@@ -43,7 +43,7 @@ use qtype_testlab\local\schema;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class qtype_testlab_question extends question_graded_automatically {
-    /** @var string jest_suite, jest_impl or api_test. */
+    /** @var string jest_suite, jest_impl, api_test or web_test. */
     public $checktype = 'jest_suite';
 
     /** @var string testlab-v1 JSON of the module jest. */

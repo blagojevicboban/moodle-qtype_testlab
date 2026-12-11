@@ -112,9 +112,10 @@ class schema {
      */
     private static function validate_content(array $data, array &$errors): void {
         $design = ($data['module'] ?? null) === 'design';
-        $api = ($data['module'] ?? null) === 'api';
-        // The module api is unit testing of a service: the model of the service is the file src/service.js.
-        $jest = ($data['module'] ?? null) === 'jest' || $api;
+        // The modules api and web are unit testing of a service and of an application: the model is the file src/service.js
+        // or src/app.js.
+        $model = ['api' => 'src/service.js', 'web' => 'src/app.js'][$data['module'] ?? null] ?? null;
+        $jest = ($data['module'] ?? null) === 'jest' || $model !== null;
         $coverage = ($data['module'] ?? null) === 'coverage';
         $isobject = fn($v) => $v instanceof \stdClass;
         $inputs = $data['inputs'] ?? null;
@@ -132,7 +133,7 @@ class schema {
                 ? self::is_program($v, $inputs) : self::is_text($v, 1, 20000)],
             'inputs' => [$hasinputs, fn($v) => self::is_inputs($v)],
             'files' => [$jest, fn($v) => self::is_files($v)
-                && (!$api || array_key_exists('src/service.js', (array) $v))],
+                && ($model === null || array_key_exists($model, (array) $v))],
             'task' => [$coverage, $tasktest],
             'constraints' => [false, $jest ? fn($v) => self::is_jest_constraints($v, $data['files'] ?? null) : $isobject],
         ];

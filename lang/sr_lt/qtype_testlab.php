@@ -31,6 +31,7 @@ $string['check_design_table'] = 'Dizajn testova: tabela odlučivanja ili uzročn
 $string['check_jest_impl'] = 'Učenik piše kod, ocenjuju ga vaši testovi';
 $string['check_jest_suite'] = 'Učenik piše testove, ocenjuju ih mutanti';
 $string['check_mutation_kill'] = 'Dizajn testova: test slučajevi koji ubijaju mutante';
+$string['check_web_test'] = 'Veb aplikacija: učenik piše testove stranice, ocenjuju ih mutirane aplikacije';
 $string['checktype'] = 'Šta se ocenjuje';
 $string['checktype_help'] = 'Testovi: testovi učenika moraju da prođu na vašem kodu i njegovim ekvivalentnim varijantama, a da padnu na mutantima.
 
