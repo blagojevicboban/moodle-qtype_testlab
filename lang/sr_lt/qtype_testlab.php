@@ -30,6 +30,7 @@ $string['check_design_pairwise'] = 'Dizajn testova: parovi vrednosti';
 $string['check_design_table'] = 'Dizajn testova: tabela odlučivanja ili uzročno-posledični graf';
 $string['check_jest_impl'] = 'Učenik piše kod, ocenjuju ga vaši testovi';
 $string['check_jest_suite'] = 'Učenik piše testove, ocenjuju ih mutanti';
+$string['check_load_find'] = 'Opterećenje servera: učenik piše testove performansi, ocenjuju ih mutirani serveri';
 $string['check_mutation_kill'] = 'Dizajn testova: test slučajevi koji ubijaju mutante';
 $string['check_web_test'] = 'Veb aplikacija: učenik piše testove stranice, ocenjuju ih mutirane aplikacije';
 $string['checktype'] = 'Šta se ocenjuje';
@@ -37,7 +38,9 @@ $string['checktype_help'] = 'Testovi: testovi učenika moraju da prođu na vaše
 
 Kod: udeo vaših testova koji prolaze na kodu učenika. Testovi navedeni u task.hidden se ne prikazuju.
 
-Veb servis: ocenjuje se kao testovi, ali je model servisa datoteka src/service.js i mutanti nju menjaju.';
+Veb servis: ocenjuje se kao testovi, ali je model servisa datoteka src/service.js i mutanti nju menjaju.
+
+Opterećenje servera: ocenjuje se kao testovi, ali je model servera datoteka src/system.js (niti, red, keš, baza) i mutanti nju menjaju.';
 $string['config'] = 'Zadatak (testlab-v1 JSON)';
 $string['config_help'] = 'files: datoteke u src/ i tests/ (datoteke testova se završavaju na .test.js ili .spec.js).
 

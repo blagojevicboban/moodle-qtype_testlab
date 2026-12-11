@@ -30,6 +30,7 @@ $string['check_design_pairwise'] = 'Test design: pairs of values';
 $string['check_design_table'] = 'Test design: decision table or cause-effect graph';
 $string['check_jest_impl'] = 'The student writes the code, your tests grade it';
 $string['check_jest_suite'] = 'The student writes the tests, mutants grade them';
+$string['check_load_find'] = 'Server load: the student writes performance tests, mutated servers grade them';
 $string['check_mutation_kill'] = 'Test design: test cases that kill mutants';
 $string['check_web_test'] = 'Web application: the student writes page tests, mutated applications grade them';
 $string['checktype'] = 'What is graded';
@@ -37,7 +38,9 @@ $string['checktype_help'] = 'Tests: the tests of the student must pass on your c
 
 Code: the share of your tests that pass on the code of the student. Tests listed in task.hidden are not shown.
 
-Web service: graded like tests, but the model of the service is the file src/service.js and the mutants change it.';
+Web service: graded like tests, but the model of the service is the file src/service.js and the mutants change it.
+
+Server load: graded like tests, but the model of the server is the file src/system.js (workers, queue, cache, database) and the mutants change it.';
 $string['config'] = 'Exercise (testlab-v1 JSON)';
 $string['config_help'] = 'files: the files under src/ and tests/ (test files end in .test.js or .spec.js).
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 (2026-12-12)
+
+- New check `load_find`: the student writes performance tests of a simulated server; graded on the CodeLab runner as
+  `jest_suite`, with the model of the server in `src/system.js` and its mutants.
+- Needs `filter_testlab` 0.7.0.
+
 ## 0.6.0 (2026-12-12)
 
 - New check `web_test`: the student writes tests of a simulated web application; graded on the CodeLab runner as `jest_suite`,

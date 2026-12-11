@@ -112,9 +112,9 @@ class schema {
      */
     private static function validate_content(array $data, array &$errors): void {
         $design = ($data['module'] ?? null) === 'design';
-        // The modules api and web are unit testing of a service and of an application: the model is the file src/service.js
-        // or src/app.js.
-        $model = ['api' => 'src/service.js', 'web' => 'src/app.js'][$data['module'] ?? null] ?? null;
+        // The modules api, web and load are unit testing of a service, of an application and of a server: the model is the
+        // file src/service.js, src/app.js or src/system.js.
+        $model = ['api' => 'src/service.js', 'web' => 'src/app.js', 'load' => 'src/system.js'][$data['module'] ?? null] ?? null;
         $jest = ($data['module'] ?? null) === 'jest' || $model !== null;
         $coverage = ($data['module'] ?? null) === 'coverage';
         $isobject = fn($v) => $v instanceof \stdClass;

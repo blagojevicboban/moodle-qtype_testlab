@@ -258,6 +258,40 @@ final class question_test extends \advanced_testcase {
     }
 
     /**
+     * A question about the load of a server: the model of the server is src/system.js.
+     */
+    public function test_load_question_errors(): void {
+        $load = [
+            'schema' => 'testlab-v1',
+            'module' => 'load',
+            'files' => [
+                'src/system.js' => "module.exports = {workers: 4, endpoints: {'/a': {ms: 10}}};",
+                'tests/a.test.js' => '',
+            ],
+            'task' => ['mutants' => [['file' => 'src/system.js', 'find' => 'workers: 4', 'replace' => 'workers: 1']]],
+            'constraints' => ['editable' => ['tests/a.test.js']],
+        ];
+        $errors = fn($config, $check = 'load_find') => exercise::errors($check, json_encode($config), '');
+        $this->assertSame([], $errors($load));
+        $this->assertSame('error_module', $errors($load, 'web_test')['config'][0]);
+        $this->assertSame('error_module', $errors(['module' => 'jest'] + $load)['config'][0]);
+        $others = ['files' => ['src/app.js' => '', 'tests/a.test.js' => '']];
+        $this->assertSame('error_config', $errors($others + $load)['config'][0]);
+        $this->assertSame('error_nomutants', $errors(['task' => ['mutants' => []]] + $load)['config'][0]);
+        $this->assertSame('error_editable', $errors(['constraints' => ['editable' => ['src/system.js']]] + $load)['config'][0]);
+    }
+
+    /**
+     * The result of a load test is shown like that of a test suite, with its mutants.
+     */
+    public function test_load_feedback(): void {
+        $result = self::graded(0.5);
+        $result['check'] = 'load_find';
+        $context = feedback::context($result, []);
+        $this->assertCount(2, $context['grade']['mutants']);
+    }
+
+    /**
      * The result of a web test is shown like that of a test suite, with its mutants.
      */
     public function test_web_feedback(): void {

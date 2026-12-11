@@ -34,7 +34,7 @@ namespace qtype_testlab\local;
 class exercise {
     /** The kinds of check. */
     public const CHECKS = ['jest_suite', 'jest_impl', 'design_bva', 'design_table', 'design_pairwise', 'mutation_kill',
-        'coverage', 'api_test', 'web_test'];
+        'coverage', 'api_test', 'web_test', 'load_find'];
 
     /** The checks graded here, without a runner, and the kind of task each one needs. */
     public const DESIGN_CHECKS = [
@@ -43,7 +43,7 @@ class exercise {
     ];
 
     /** The module of the checks that grade the tests of a suite (the other checks of the module jest are not listed). */
-    public const JEST_MODULES = ['api_test' => 'api', 'web_test' => 'web'];
+    public const JEST_MODULES = ['api_test' => 'api', 'web_test' => 'web', 'load_find' => 'load'];
 
     /** Largest file of a response in characters. */
     public const MAX_FILE = 50000;
