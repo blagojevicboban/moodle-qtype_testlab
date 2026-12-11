@@ -23,6 +23,7 @@
  */
 
 $string['cachedef_results'] = 'Rezultati ocenjenih odgovora';
+$string['check_api_test'] = 'Veb servis: učenik piše API testove, ocenjuju ih mutirani servisi';
 $string['check_coverage'] = 'Pokrivenost: test slučajevi koji pokrivaju program';
 $string['check_design_bva'] = 'Dizajn testova: klase ekvivalencije i granične vrednosti';
 $string['check_design_pairwise'] = 'Dizajn testova: parovi vrednosti';
@@ -33,7 +34,9 @@ $string['check_mutation_kill'] = 'Dizajn testova: test slučajevi koji ubijaju m
 $string['checktype'] = 'Šta se ocenjuje';
 $string['checktype_help'] = 'Testovi: testovi učenika moraju da prođu na vašem kodu i njegovim ekvivalentnim varijantama, a da padnu na mutantima.
 
-Kod: udeo vaših testova koji prolaze na kodu učenika. Testovi navedeni u task.hidden se ne prikazuju.';
+Kod: udeo vaših testova koji prolaze na kodu učenika. Testovi navedeni u task.hidden se ne prikazuju.
+
+Veb servis: ocenjuje se kao testovi, ali je model servisa datoteka src/service.js i mutanti nju menjaju.';
 $string['config'] = 'Zadatak (testlab-v1 JSON)';
 $string['config_help'] = 'files: datoteke u src/ i tests/ (datoteke testova se završavaju na .test.js ili .spec.js).
 

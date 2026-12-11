@@ -3,11 +3,12 @@
 Quiz questions about software testing, checked on the server by running the same engine as
 [filter_testlab](https://github.com/blagojevicboban/moodle-filter_testlab) in PHP.
 
-**Status: 0.4.0 alpha.** Two checks of JavaScript unit testing and five of test design and coverage.
+**Status: 0.5.0 alpha.** Three checks of JavaScript unit testing and web service testing, and five of test design and coverage.
 
 | Check | The student writes | The mark |
 |---|---|---|
 | `jest_suite` | tests | share of your mutants the tests kill; no mark unless they pass on the correct code and its equivalent variants and, with `task.minBranchCoverage`, cover so many percent of the branches |
+| `api_test` | tests of a simulated web service | as `jest_suite`; the model of the service is `src/service.js` and the mutants change it |
 | `jest_impl` | code | share of your tests that pass; tests in `task.hidden` are not shown |
 
 | Check | The student writes | The mark |

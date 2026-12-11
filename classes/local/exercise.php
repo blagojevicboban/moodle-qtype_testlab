@@ -34,7 +34,7 @@ namespace qtype_testlab\local;
 class exercise {
     /** The kinds of check. */
     public const CHECKS = ['jest_suite', 'jest_impl', 'design_bva', 'design_table', 'design_pairwise', 'mutation_kill',
-        'coverage'];
+        'coverage', 'api_test'];
 
     /** The checks graded here, without a runner, and the kind of task each one needs. */
     public const DESIGN_CHECKS = [
@@ -66,7 +66,7 @@ class exercise {
             return ['config' => ['error_config', implode(', ', $parsed['errors'])]];
         }
         $design = $check === 'coverage' ? 'coverage' : 'design';
-        $module = isset(self::DESIGN_CHECKS[$check]) ? $design : 'jest';
+        $module = isset(self::DESIGN_CHECKS[$check]) ? $design : ($check === 'api_test' ? 'api' : 'jest');
         if ($config->module !== $module) {
             return ['config' => ['error_module', $module]];
         }
@@ -155,7 +155,8 @@ class exercise {
      */
     protected static function config_error(string $check, \stdClass $config): ?array {
         $editable = self::editable($config);
-        $folder = $check === 'jest_suite' ? 'tests/' : 'src/';
+        // The student writes the tests of a suite and of a service, and the code of an implementation.
+        $folder = $check === 'jest_impl' ? 'src/' : 'tests/';
         $others = array_filter($editable, fn($path) => !str_starts_with($path, $folder));
         if (!$editable || $others) {
             return ['error_editable', $folder];

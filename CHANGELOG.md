@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (2026-12-11)
+
+- New check `api_test`: the student writes tests of a simulated web service; graded on the CodeLab runner as `jest_suite`,
+  with the model of the service in `src/service.js` and its mutants.
+- Needs `filter_testlab` 0.5.0.
+
 ## 0.4.0 (2026-12-11)
 
 - New check `coverage`: test cases that cover a TL program, graded in PHP without a runner.

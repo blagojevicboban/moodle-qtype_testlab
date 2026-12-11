@@ -211,6 +211,39 @@ final class question_test extends \advanced_testcase {
     }
 
     /**
+     * A question about a web service: the tests are the answer, the model of the service must be one of the files.
+     */
+    public function test_api_question_errors(): void {
+        $api = [
+            'schema' => 'testlab-v1',
+            'module' => 'api',
+            'files' => [
+                'src/service.js' => "module.exports = {resources: {a: {path: '/a'}}, created: 201};",
+                'tests/a.test.js' => '',
+            ],
+            'task' => ['mutants' => [['file' => 'src/service.js', 'find' => 'created: 201', 'replace' => 'created: 200']]],
+            'constraints' => ['editable' => ['tests/a.test.js']],
+        ];
+        $errors = fn($config, $check = 'api_test') => exercise::errors($check, json_encode($config), '');
+        $this->assertSame([], $errors($api));
+        $this->assertSame('error_module', $errors($api, 'jest_suite')['config'][0]);
+        $this->assertSame('error_module', $errors(['module' => 'jest'] + $api)['config'][0]);
+        $this->assertSame('error_config', $errors(['files' => ['src/a.js' => '', 'tests/a.test.js' => '']] + $api)['config'][0]);
+        $this->assertSame('error_nomutants', $errors(['task' => ['mutants' => []]] + $api)['config'][0]);
+        $this->assertSame('error_editable', $errors(['constraints' => ['editable' => ['src/service.js']]] + $api)['config'][0]);
+    }
+
+    /**
+     * The result of an API test is shown like that of a test suite, with its mutants.
+     */
+    public function test_api_feedback(): void {
+        $result = self::graded(0.5);
+        $result['check'] = 'api_test';
+        $context = feedback::context($result, []);
+        $this->assertCount(2, $context['grade']['mutants']);
+    }
+
+    /**
      * A design question of an example.
      *
      * @param string $check

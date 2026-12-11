@@ -112,7 +112,9 @@ class schema {
      */
     private static function validate_content(array $data, array &$errors): void {
         $design = ($data['module'] ?? null) === 'design';
-        $jest = ($data['module'] ?? null) === 'jest';
+        $api = ($data['module'] ?? null) === 'api';
+        // The module api is unit testing of a service: the model of the service is the file src/service.js.
+        $jest = ($data['module'] ?? null) === 'jest' || $api;
         $coverage = ($data['module'] ?? null) === 'coverage';
         $isobject = fn($v) => $v instanceof \stdClass;
         $inputs = $data['inputs'] ?? null;
@@ -129,7 +131,8 @@ class schema {
             'program' => [$coverage || $hasinputs && $kind !== 'bva', fn($v) => $design || $coverage
                 ? self::is_program($v, $inputs) : self::is_text($v, 1, 20000)],
             'inputs' => [$hasinputs, fn($v) => self::is_inputs($v)],
-            'files' => [$jest, fn($v) => self::is_files($v)],
+            'files' => [$jest, fn($v) => self::is_files($v)
+                && (!$api || array_key_exists('src/service.js', (array) $v))],
             'task' => [$coverage, $tasktest],
             'constraints' => [false, $jest ? fn($v) => self::is_jest_constraints($v, $data['files'] ?? null) : $isobject],
         ];

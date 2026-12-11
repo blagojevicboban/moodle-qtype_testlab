@@ -23,6 +23,7 @@
  */
 
 $string['cachedef_results'] = 'Results of graded responses';
+$string['check_api_test'] = 'Web service: the student writes API tests, mutated services grade them';
 $string['check_coverage'] = 'Coverage: test cases that cover a program';
 $string['check_design_bva'] = 'Test design: equivalence classes and boundary values';
 $string['check_design_pairwise'] = 'Test design: pairs of values';
@@ -33,7 +34,9 @@ $string['check_mutation_kill'] = 'Test design: test cases that kill mutants';
 $string['checktype'] = 'What is graded';
 $string['checktype_help'] = 'Tests: the tests of the student must pass on your code and on its equivalent variants, and fail on your mutants.
 
-Code: the share of your tests that pass on the code of the student. Tests listed in task.hidden are not shown.';
+Code: the share of your tests that pass on the code of the student. Tests listed in task.hidden are not shown.
+
+Web service: graded like tests, but the model of the service is the file src/service.js and the mutants change it.';
 $string['config'] = 'Exercise (testlab-v1 JSON)';
 $string['config_help'] = 'files: the files under src/ and tests/ (test files end in .test.js or .spec.js).
 

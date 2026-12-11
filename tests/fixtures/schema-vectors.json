@@ -115,5 +115,11 @@
 {"name":"too many paths","raw":"{\"schema\":\"testlab-v1\",\"module\":\"coverage\",\"program\":\"fn f(x) { if (x > 1) { x = 1; } if (x > 1) { x = 1; } if (x > 1) { x = 1; } if (x > 1) { x = 1; } if (x > 1) { x = 1; } if (x > 1) { x = 1; } if (x > 1) { x = 1; } return x; }\",\"inputs\":[{\"name\":\"x\",\"type\":\"int\",\"min\":0,\"max\":10}],\"task\":{\"criterion\":\"paths\",\"maxTests\":3}}","errors":["task"]},
 {"name":"branch coverage of a suite","raw":"{\"schema\":\"testlab-v1\",\"module\":\"jest\",\"files\":{\"src/cart.js\":\"x\",\"tests/cart.test.js\":\"\"},\"task\":{\"minBranchCoverage\":80}}","errors":[]},
 {"name":"branch coverage over 100","raw":"{\"schema\":\"testlab-v1\",\"module\":\"jest\",\"files\":{\"src/cart.js\":\"x\",\"tests/cart.test.js\":\"\"},\"task\":{\"minBranchCoverage\":101}}","errors":["task"]},
-{"name":"branch coverage of nothing","raw":"{\"schema\":\"testlab-v1\",\"module\":\"jest\",\"files\":{\"src/cart.js\":\"x\",\"tests/cart.test.js\":\"\"},\"task\":{\"minBranchCoverage\":0}}","errors":["task"]}
+{"name":"branch coverage of nothing","raw":"{\"schema\":\"testlab-v1\",\"module\":\"jest\",\"files\":{\"src/cart.js\":\"x\",\"tests/cart.test.js\":\"\"},\"task\":{\"minBranchCoverage\":0}}","errors":["task"]},
+{"name":"minimal api","raw":"{\"schema\":\"testlab-v1\",\"module\":\"api\",\"files\":{\"src/service.js\":\"module.exports = {};\",\"tests/api.test.js\":\"\"}}","errors":[]},
+{"name":"every field of api","raw":"{\"schema\":\"testlab-v1\",\"module\":\"api\",\"files\":{\"src/service.js\":\"module.exports = {};\",\"tests/api.test.js\":\"\"},\"preset\":\"api-books\",\"meta\":{\"title\":\"x\",\"seed\":2},\"task\":{\"mutants\":[{\"file\":\"src/service.js\",\"find\":\"module\",\"replace\":\"x\"}],\"killAtLeast\":1,\"forbid\":[\"only\"]},\"constraints\":{\"editable\":[\"tests/api.test.js\"],\"timeoutMs\":3000}}","errors":[]},
+{"name":"api without files","raw":"{\"schema\":\"testlab-v1\",\"module\":\"api\"}","errors":["files"]},
+{"name":"api without the model of the service","raw":"{\"schema\":\"testlab-v1\",\"module\":\"api\",\"files\":{\"src/other.js\":\"\",\"tests/api.test.js\":\"\"}}","errors":["files"]},
+{"name":"api with a bad task","raw":"{\"schema\":\"testlab-v1\",\"module\":\"api\",\"files\":{\"src/service.js\":\"module.exports = {};\",\"tests/api.test.js\":\"\"},\"task\":{\"killAtLeast\":1}}","errors":["task"]},
+{"name":"api without a test file","raw":"{\"schema\":\"testlab-v1\",\"module\":\"api\",\"files\":{\"src/service.js\":\"\"}}","errors":["files"]}
 ]

@@ -256,7 +256,7 @@ class feedback {
      */
     protected static function grade(array $result): ?array {
         $reason = $result['reason'] ?? '';
-        if ($result['check'] !== 'jest_suite') {
+        if (!in_array($result['check'], ['jest_suite', 'api_test'], true)) {
             return null;
         }
         $mutants = [];
