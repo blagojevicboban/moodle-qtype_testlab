@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-12-11)
+
+- Four checks of test design: `design_bva`, `design_table`, `design_pairwise` and `mutation_kill`. They are graded in
+  PHP, without a runner.
+- The PHP twin of TL, of the mutant generator and of the grading, tested with the vectors of `filter_testlab`.
+
 ## 0.2.0 (2026-12-11)
 
 The first checks.

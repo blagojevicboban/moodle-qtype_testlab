@@ -23,8 +23,12 @@
  */
 
 $string['cachedef_results'] = 'Results of graded responses';
+$string['check_design_bva'] = 'Test design: equivalence classes and boundary values';
+$string['check_design_pairwise'] = 'Test design: pairs of values';
+$string['check_design_table'] = 'Test design: decision table or cause-effect graph';
 $string['check_jest_impl'] = 'The student writes the code, your tests grade it';
 $string['check_jest_suite'] = 'The student writes the tests, mutants grade them';
+$string['check_mutation_kill'] = 'Test design: test cases that kill mutants';
 $string['checktype'] = 'What is graded';
 $string['checktype_help'] = 'Tests: the tests of the student must pass on your code and on its equivalent variants, and fail on your mutants.
 
@@ -43,20 +47,24 @@ $string['error_change'] = 'This change does not fit its file (find must occur ex
 $string['error_checktype'] = 'Choose what is graded.';
 $string['error_config'] = 'The exercise is not valid: {$a}.';
 $string['error_editable'] = 'constraints.editable must list files of the student, all of them under {$a}.';
+$string['error_empty'] = 'This exercise has nothing to find: no mutant differs from the program, or no combination is possible.';
 $string['error_hidden'] = 'task.hidden is only for questions in which the student writes the code.';
-$string['error_module'] = 'Only unit testing exercises (module jest) can be graded for now, not {$a}.';
+$string['error_kind'] = 'This check needs task.kind "{$a}".';
+$string['error_module'] = 'This check needs a scenario of the module {$a}.';
 $string['error_nomutants'] = 'Add at least one mutant to task.mutants: without one every test would get the full mark.';
 $string['error_solution'] = 'The solution must be a JSON object with the content of these files: {$a}.';
+$string['error_solutiondesign'] = 'The solution must be a JSON object such as {"tests": [{"in": [7], "expect": 0}]}.';
 $string['error_solutionfails'] = 'The solution does not get the full mark: {$a}';
+$string['examples'] = 'Examples of test design';
 $string['noresponse'] = 'No response';
 $string['norunner'] = 'No CodeLab runner is set up (Site administration, Plugins, Question types, TestLab). Students can run the tests in their browser, but you grade this question by hand.';
 $string['notgraded'] = 'The tests could not be run on the server. Your teacher grades this response.';
-$string['pleasewrite'] = 'Write your code before you submit.';
+$string['pleasewrite'] = 'Write your answer before you submit.';
 $string['pluginname'] = 'TestLab';
-$string['pluginname_help'] = 'The student writes JavaScript unit tests, graded by mutants, or code, graded by your tests.';
+$string['pluginname_help'] = 'The student writes JavaScript unit tests or the code that must pass them, or designs test cases: equivalence classes, decision tables, pairs of values and tests that kill mutants.';
 $string['pluginnameadding'] = 'Adding a TestLab question';
 $string['pluginnameediting'] = 'Editing a TestLab question';
-$string['pluginnamesummary'] = 'Unit testing in JavaScript: tests graded by mutants, or code graded by tests.';
+$string['pluginnamesummary'] = 'Software testing: test design graded on the server, and unit testing in JavaScript.';
 $string['practiceonly'] = 'You can run the tests here. Your teacher grades this question.';
 $string['privacy:metadata'] = 'The TestLab question type does not store any personal data.';
 $string['runnersecret'] = 'CodeLab runner secret';
@@ -65,4 +73,4 @@ $string['runnerurl'] = 'CodeLab runner address';
 $string['runnerurl_desc'] = 'For example https://runner.example.com. Unencrypted addresses work only on this computer or in a private network.';
 $string['solution'] = 'Model solution (JSON, optional)';
 $string['solution_help'] = 'The content of the files the student writes, as {"tests/price.test.js": "..."}. With a runner set up, the question is saved only when the solution gets the full mark.';
-$string['testlabheader'] = 'Unit testing exercise';
+$string['testlabheader'] = 'Software testing exercise';

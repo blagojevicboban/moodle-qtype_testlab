@@ -3,16 +3,25 @@
 Quiz questions about software testing, checked on the server by running the same engine as
 [filter_testlab](https://github.com/blagojevicboban/moodle-filter_testlab) in PHP.
 
-**Status: 0.2.0 alpha.** Two checks of JavaScript unit testing:
+**Status: 0.3.0 alpha.** Two checks of JavaScript unit testing and four of test design.
 
 | Check | The student writes | The mark |
 |---|---|---|
 | `jest_suite` | tests | share of your mutants the tests kill; no mark unless they pass on the correct code and its equivalent variants |
 | `jest_impl` | code | share of your tests that pass; tests in `task.hidden` are not shown |
 
+| Check | The student writes | The mark |
+|---|---|---|
+| `design_bva` | equivalence classes and test cases | share of class starts found and boundary values tested |
+| `design_table` | a decision table or a cause-effect graph | share of combinations decided, or of effects, that are right |
+| `design_pairwise` | combinations of values | share of pairs of values covered |
+| `mutation_kill` | test cases (inputs and expected results) | share of the mutants of your program they kill |
+
+Test design is graded in PHP and needs no server.
+
 ## Grading server
 
-The tests run on a [CodeLab runner](https://github.com/blagojevicboban/codelab-runner) (language `javascript`, no
+Unit tests run on a [CodeLab runner](https://github.com/blagojevicboban/codelab-runner) (language `javascript`, no
 network). Set its address and secret in *Site administration > Plugins > Question types > TestLab*; when `tiny_codelab`
 is installed they are filled from it. Without a runner students can still run the tests in the browser, and the teacher
 grades. When the runner does not answer, the response is left for manual grading.

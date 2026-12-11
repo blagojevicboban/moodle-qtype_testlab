@@ -22,12 +22,13 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use qtype_testlab\local\engine\design;
 use qtype_testlab\local\exercise;
 use qtype_testlab\local\feedback;
 use qtype_testlab\local\runner;
 
 /**
- * Renders the unit testing workspace of filter_testlab in a quiz attempt, and the result of the grading.
+ * Renders the workspace of filter_testlab in a quiz attempt, and the result of the grading.
  *
  * @package    qtype_testlab
  * @copyright  2026 Boban Blagojević
@@ -51,13 +52,13 @@ class qtype_testlab_renderer extends qtype_renderer {
             'id' => $containerid . '-files',
             'value' => (string) $qa->get_last_qt_var('files'),
         ]);
-        $output .= html_writer::tag('div', '', ['id' => $containerid]);
-        $this->page->requires->js_call_amd('qtype_testlab/attempt', 'init', [[
-            'containerId' => $containerid,
-            'config' => exercise::client_config($question->get_scenario()),
-            'readOnly' => !empty($options->readonly),
-        ]]);
-        if (!runner::is_configured()) {
+        // The scenario is too large for the arguments of js_call_amd.
+        $output .= html_writer::tag('div', '', [
+            'id' => $containerid,
+            'data-config' => json_encode(exercise::client_config($question->get_scenario())),
+        ]);
+        $this->page->requires->js_call_amd('qtype_testlab/attempt', 'init', [$containerid, !empty($options->readonly)]);
+        if (!$question->is_design() && !runner::is_configured()) {
             $output .= html_writer::div(get_string('practiceonly', 'qtype_testlab'), 'text-muted');
         }
         if ($qa->get_state() == question_state::$invalid) {
@@ -75,11 +76,19 @@ class qtype_testlab_renderer extends qtype_renderer {
     public function specific_feedback(question_attempt $qa): string {
         $question = $qa->get_question();
         $step = $qa->get_last_step_with_qt_var('files');
+        $config = $question->get_scenario();
+        if ($question->is_design()) {
+            $answer = exercise::response_design((string) ($step->get_qt_data()['files'] ?? ''));
+            if ($answer === null) {
+                return '';
+            }
+            $context = feedback::design_context($config, design::grade($config, $answer));
+            return $this->render_from_template('filter_testlab/designresults', $context);
+        }
         $files = $question->get_response_files($step->get_qt_data());
         if ($files === null) {
             return '';
         }
-        $config = $question->get_scenario();
         // The same response was graded before, so this comes from the cache.
         $result = runner::grade($question->checktype, $config, $files);
         if ($result === null) {

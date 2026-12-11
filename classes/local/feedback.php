@@ -32,6 +32,9 @@ namespace qtype_testlab\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class feedback {
+    /** Most missing rows or pairs that are named. */
+    protected const MAX_NAMED = 10;
+
     /** Why a response gets no mark, as the endings of the reason_ strings of filter_testlab. */
     protected const REASONS = ['timeout', 'error', 'only', 'skip', 'notests', 'failing', 'noassert', 'equivalent', 'setup'];
 
@@ -79,6 +82,91 @@ class feedback {
             'haslogs' => (bool) $logs,
             'logs' => implode("\n", $logs),
             'grade' => self::grade($result),
+        ];
+    }
+
+    /**
+     * The template context of filter_testlab/designresults, as filter_testlab/design/results builds it in the browser.
+     *
+     * @param \stdClass $config
+     * @param array $grade of engine\design::grade()
+     * @return array
+     */
+    public static function design_context(\stdClass $config, array $grade): array {
+        $task = $config->task ?? new \stdClass();
+        $lines = [];
+        $add = function (bool $ok, string $key, array $values = []) use (&$lines) {
+            $lines[] = ['ok' => $ok, 'text' => self::text($key, $values)];
+        };
+        $tests = $grade['tests'] ?? [];
+        $wrong = count(array_filter($tests, fn($test) => $test['status'] !== 'ok'));
+        if ($wrong) {
+            $add(false, 'design_wrongtests', ['count' => $wrong]);
+            foreach ($tests as $i => $test) {
+                if ($test['status'] === 'wrong') {
+                    $add(false, 'design_wrongcase', ['n' => $i + 1, 'actual' => $test['actual']]);
+                }
+            }
+        }
+        if ($grade['kind'] === 'mutation_kill') {
+            $add($grade['killed'] >= $grade['needed'], 'design_killed', ['killed' => $grade['killed'],
+                'mutants' => count($grade['killedlist']), 'needed' => $grade['needed']]);
+            foreach ($grade['killedlist'] as $i => $killed) {
+                $text = self::text($killed ? 'design_mutant_killed' : 'design_mutant_survived', ['n' => $i + 1]);
+                // The change would give a hidden program away.
+                if (empty($task->hidden)) {
+                    $mutant = $grade['mutants'][$i];
+                    $text .= ' (' . self::text('design_mutant_' . $mutant['kind'], $mutant) . ')';
+                }
+                $lines[] = ['ok' => $killed, 'text' => $text];
+            }
+        } else if ($grade['kind'] === 'bva') {
+            foreach ($grade['inputs'] as $input) {
+                $full = $input['found'] === $input['classes'] && !$input['extra'] && $input['used'] === $input['points'];
+                $add($full, 'design_bva_input', $input);
+                if ($input['extra']) {
+                    $add(false, 'design_bva_extra', $input);
+                }
+            }
+        } else if (isset($grade['effects'])) {
+            foreach ($grade['effects'] as $i => $right) {
+                $add($right, $right ? 'design_effect_right' : 'design_effect_wrong', ['name' => $task->actions[$i]->name]);
+            }
+        } else if ($grade['kind'] === 'table') {
+            $add(
+                $grade['right'] === $grade['total'],
+                'design_table_right',
+                ['right' => $grade['right'], 'total' => $grade['total']]
+            );
+            foreach (array_slice($grade['wrong'], 0, self::MAX_NAMED) as $one) {
+                $add(false, $one['missing'] ? 'design_table_missing' : 'design_table_wrong', ['row' => $one['row']]);
+            }
+        } else {
+            $add(
+                $grade['covered'] === $grade['total'],
+                'design_pairs',
+                ['covered' => $grade['covered'], 'total' => $grade['total']]
+            );
+            foreach (array_slice($grade['missing'], 0, self::MAX_NAMED) as [$a, $x, $b, $y]) {
+                $first = $task->parameters[$a];
+                $second = $task->parameters[$b];
+                $add(
+                    false,
+                    'design_missingpair',
+                    ['a' => $first->name, 'x' => $first->values[$x], 'b' => $second->name, 'y' => $second->values[$y]]
+                );
+            }
+            if (count($grade['missing']) > self::MAX_NAMED) {
+                $add(false, 'design_morepairs', ['count' => count($grade['missing']) - self::MAX_NAMED]);
+            }
+            if ($grade['extra']) {
+                $add(false, 'design_morerows', ['max' => $task->maxCases]);
+            }
+        }
+        return [
+            'full' => $grade['fraction'] == 1,
+            'score' => self::text('design_score', ['score' => (int) floor($grade['fraction'] * 100 + 1e-9)]),
+            'lines' => $lines,
         ];
     }
 

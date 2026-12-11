@@ -14,7 +14,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * The unit testing workspace of a quiz attempt: the files of the student are kept in a hidden input of the question.
+ * The workspace of a quiz attempt: what the student writes is kept in a hidden input of the question.
  *
  * @module     qtype_testlab/attempt
  * @copyright  2026 Boban Blagojević
@@ -23,12 +23,13 @@
 
 import Notification from 'core/notification';
 import {mount} from 'filter_testlab/jest/widget';
+import {mount as mountDesign} from 'filter_testlab/design/widget';
 
 /**
- * The files an input holds.
+ * What an input holds.
  *
  * @param {HTMLInputElement} input
- * @returns {Object<string, string>}
+ * @returns {Object}
  */
 const saved = (input) => {
     try {
@@ -41,23 +42,22 @@ const saved = (input) => {
 /**
  * Show the workspace of one question.
  *
- * @param {Object} data
- * @param {string} data.containerId
- * @param {Object} data.config the scenario without what decides the mark
- * @param {boolean} data.readOnly
+ * @param {string} containerId its data-config is the scenario without what decides the mark
+ * @param {boolean} readOnly
  */
-export const init = ({containerId, config, readOnly}) => {
+export const init = (containerId, readOnly) => {
     const container = document.getElementById(containerId);
     const input = document.getElementById(`${containerId}-files`);
     if (!container || !input) {
         return;
     }
-    mount(container, config, {
-        files: saved(input),
-        readOnly,
-        // The autosave of the quiz watches hidden inputs itself.
-        onChange: (files) => {
-            input.value = JSON.stringify(files);
-        },
-    }).catch(Notification.exception);
+    const config = JSON.parse(container.getAttribute('data-config'));
+    // The autosave of the quiz watches hidden inputs itself.
+    const onChange = (value) => {
+        input.value = JSON.stringify(value);
+    };
+    const shown = config.module === 'design'
+        ? mountDesign(container, config, {spec: (config.task || {}).spec, answer: saved(input), readOnly, onChange})
+        : mount(container, config, {files: saved(input), readOnly, onChange});
+    shown.catch(Notification.exception);
 };

@@ -85,6 +85,12 @@ class qtype_testlab_edit_form extends question_edit_form {
         $mform->setType('config', PARAM_RAW);
         $mform->setDefault('config', self::default_config());
         $mform->addHelpButton('config', 'config', 'qtype_testlab');
+        $examples = '';
+        foreach (exercise::examples() as $check => [$config, $solution]) {
+            $examples .= html_writer::tag('details', html_writer::tag('summary', get_string('check_' . $check, 'qtype_testlab'))
+                . html_writer::tag('pre', s($config . "\n\n" . $solution)));
+        }
+        $mform->addElement('static', 'examples', get_string('examples', 'qtype_testlab'), $examples);
         $options['rows'] = 8;
         $mform->addElement('textarea', 'solution', get_string('solution', 'qtype_testlab'), $options);
         $mform->setType('solution', PARAM_RAW);
@@ -107,7 +113,8 @@ class qtype_testlab_edit_form extends question_edit_form {
         foreach ($problems as $field => [$key, $a]) {
             $errors[$field] = get_string($key, 'qtype_testlab', s($a));
         }
-        if (!$problems && trim($solution) !== '') {
+        // A design solution is graded by the checks above.
+        if (!$problems && trim($solution) !== '' && !isset(exercise::DESIGN_CHECKS[$check])) {
             $config = schema::parse($raw)['config'];
             // A runner that does not answer does not stop the teacher from saving.
             $result = runner::grade($check, $config, exercise::response_files($config, $solution));

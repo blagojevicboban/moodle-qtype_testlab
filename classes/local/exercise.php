@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * The rules of a unit testing question beyond the format of its scenario.
+ * The rules of a question beyond the format of its scenario.
  *
  * @package    qtype_testlab
  * @copyright  2026 Boban Blagojević
@@ -32,8 +32,13 @@ namespace qtype_testlab\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class exercise {
-    /** The kinds of check: the student writes the tests, or the implementation. */
-    public const CHECKS = ['jest_suite', 'jest_impl'];
+    /** The kinds of check. */
+    public const CHECKS = ['jest_suite', 'jest_impl', 'design_bva', 'design_table', 'design_pairwise', 'mutation_kill'];
+
+    /** The checks of test design and the kind of task each one needs. */
+    public const DESIGN_CHECKS = [
+        'design_bva' => 'bva', 'design_table' => 'table', 'design_pairwise' => 'pairwise', 'mutation_kill' => 'mutation_kill',
+    ];
 
     /** Largest file of a response in characters. */
     public const MAX_FILE = 50000;
@@ -58,8 +63,12 @@ class exercise {
         if ($config === null) {
             return ['config' => ['error_config', implode(', ', $parsed['errors'])]];
         }
-        if ($config->module !== 'jest') {
-            return ['config' => ['error_module', $config->module]];
+        $module = isset(self::DESIGN_CHECKS[$check]) ? 'design' : 'jest';
+        if ($config->module !== $module) {
+            return ['config' => ['error_module', $module]];
+        }
+        if ($module === 'design') {
+            return self::design_errors($check, $config, $solution);
         }
         $error = self::config_error($check, $config);
         if ($error !== null) {
@@ -69,6 +78,69 @@ class exercise {
             return ['solution' => ['error_solution', implode(', ', self::editable($config))]];
         }
         return [];
+    }
+
+    /**
+     * What is wrong with a design question.
+     *
+     * @param string $check
+     * @param \stdClass $config a well formed scenario of the module design
+     * @param string $solution
+     * @return array field => [string identifier of qtype_testlab, parameter]
+     */
+    protected static function design_errors(string $check, \stdClass $config, string $solution): array {
+        $kind = self::DESIGN_CHECKS[$check];
+        if (($config->task->kind ?? null) !== $kind) {
+            return ['config' => ['error_kind', $kind]];
+        }
+        // With nothing to find, no response could get a mark.
+        $result = engine\design::grade($config, new \stdClass());
+        $nothing = $kind === 'table' && isset($result['total']) && !$result['total'];
+        if (($kind === 'mutation_kill' && !$result['mutants']) || $nothing) {
+            return ['config' => ['error_empty', '']];
+        }
+        if (trim($solution) === '') {
+            return [];
+        }
+        $answer = self::response_design($solution);
+        if ($answer === null) {
+            return ['solution' => ['error_solutiondesign', '']];
+        }
+        $fraction = engine\design::grade($config, $answer)['fraction'];
+        if ($fraction < 1) {
+            return ['solution' => ['error_solutionfails', floor($fraction * 100 + 1e-9) . '%']];
+        }
+        return [];
+    }
+
+    /**
+     * The response of a design question.
+     *
+     * @param string $raw JSON object
+     * @return \stdClass|null null when it is not one, is too large or says nothing
+     */
+    public static function response_design(string $raw): ?\stdClass {
+        if ($raw === '' || strlen($raw) > self::MAX_RESPONSE) {
+            return null;
+        }
+        $data = json_decode($raw);
+        if (!($data instanceof \stdClass)) {
+            return null;
+        }
+        foreach (['tests', 'rows', 'rules'] as $key) {
+            if (!empty($data->$key) && is_array($data->$key)) {
+                return $data;
+            }
+        }
+        // Class starts and effects are fields that are there also while empty.
+        foreach (['starts', 'effects'] as $key) {
+            foreach ((array) ($data->$key ?? []) as $value) {
+                if (!empty($value)) {
+                    return $data;
+                }
+            }
+        }
+        return null;
     }
 
     /**
@@ -108,6 +180,49 @@ class exercise {
     }
 
     /**
+     * A small question of every check of test design, with its model solution.
+     *
+     * @return array check => [scenario in JSON, solution in JSON]
+     */
+    public static function examples(): array {
+        $design = fn(array $more) => json_encode(
+            ['schema' => 'testlab-v1', 'module' => 'design'] + $more,
+            JSON_UNESCAPED_SLASHES
+        );
+        $program = 'fn price(age) { if (age < 7) { return 0; } return 300; }';
+        $age = [['name' => 'age', 'type' => 'int', 'min' => 0, 'max' => 120]];
+        $spec = 'Children under 7 travel free, others pay 300.';
+        return [
+            'design_bva' => [
+                $design(['program' => $program, 'inputs' => $age,
+                    'task' => ['kind' => 'bva', 'partitions' => ['age' => [7]], 'maxTests' => 6, 'hidden' => true,
+                        'spec' => $spec]]),
+                json_encode(['starts' => ['age' => [7]], 'tests' => [['in' => [0], 'expect' => 0],
+                    ['in' => [6], 'expect' => 0], ['in' => [7], 'expect' => 300], ['in' => [120], 'expect' => 300]]]),
+            ],
+            'design_table' => [
+                $design(['task' => ['kind' => 'table', 'conditions' => ['Member', 'Coupon'],
+                    'actions' => [['name' => 'Discount', 'when' => 'c1 or c2']], 'form' => 'table', 'maxRules' => 3]]),
+                json_encode(['rules' => [['when' => 'Y-', 'then' => [0]], ['when' => 'NY', 'then' => [0]],
+                    ['when' => 'NN', 'then' => []]]]),
+            ],
+            'design_pairwise' => [
+                $design(['task' => ['kind' => 'pairwise', 'parameters' => [
+                    ['name' => 'Device', 'values' => ['phone', 'computer']],
+                    ['name' => 'Language', 'values' => ['sr', 'en']],
+                ], 'maxCases' => 4]]),
+                json_encode(['rows' => [[0, 0], [0, 1], [1, 0], [1, 1]]]),
+            ],
+            'mutation_kill' => [
+                $design(['meta' => ['seed' => 1], 'program' => $program, 'inputs' => $age,
+                    'task' => ['kind' => 'mutation_kill', 'mutants' => 4, 'maxTests' => 6, 'killAtLeast' => 4]]),
+                json_encode(['tests' => [['in' => [0], 'expect' => 0], ['in' => [6], 'expect' => 0],
+                    ['in' => [7], 'expect' => 300], ['in' => [8], 'expect' => 300]]]),
+            ],
+        ];
+    }
+
+    /**
      * The files the student writes.
      *
      * @param \stdClass $config
@@ -118,13 +233,28 @@ class exercise {
     }
 
     /**
-     * The scenario the browser of the student gets: no mutants, no equivalent variants and no hidden tests.
+     * The scenario the browser of the student gets: nothing that holds the answer.
      *
      * @param \stdClass $config
      * @return \stdClass
      */
     public static function client_config(\stdClass $config): \stdClass {
         $client = clone $config;
+        if ($config->module === 'design') {
+            $task = clone ($config->task ?? new \stdClass());
+            if (!empty($task->hidden)) {
+                unset($client->program);
+            }
+            if (isset($task->partitions)) {
+                $task->partitions = (object) array_map(fn($starts) => [], (array) $task->partitions);
+            }
+            if (isset($task->actions)) {
+                $task->actions = array_map(fn($action) => (object) ['name' => $action->name], $task->actions);
+                unset($task->impossible);
+            }
+            $client->task = $task;
+            return $client;
+        }
         $files = (array) $config->files;
         foreach ($config->task->hidden ?? [] as $path) {
             unset($files[$path]);

@@ -204,8 +204,96 @@ final class question_test extends \advanced_testcase {
         $wrong['task']['mutants'][0]['find'] = 'nothing';
         $this->assertSame('error_change', $errors($wrong)['config'][0]);
         $this->assertSame('error_config', $errors(['schema' => 'x'] + $suite)['config'][0]);
-        $this->assertSame('error_checktype', $errors($suite, 'design_bva')['checktype'][0]);
+        $this->assertSame('error_checktype', $errors($suite, 'nothing')['checktype'][0]);
+        $this->assertSame('error_module', $errors($suite, 'design_bva')['config'][0]);
         $bad = exercise::errors('jest_suite', json_encode($suite), '{"src/max.js": "x"}');
         $this->assertSame('error_solution', $bad['solution'][0]);
+    }
+
+    /**
+     * A design question of an example.
+     *
+     * @param string $check
+     * @return \qtype_testlab_question
+     */
+    private static function design_question(string $check): \qtype_testlab_question {
+        $question = \test_question_maker::make_question('testlab', 'suite');
+        $question->checktype = $check;
+        [$question->config, $question->solution] = exercise::examples()[$check];
+        return $question;
+    }
+
+    /**
+     * A design is graded here, without a runner.
+     */
+    public function test_design_grading(): void {
+        $this->resetAfterTest();
+        foreach (array_keys(exercise::DESIGN_CHECKS) as $check) {
+            $question = self::design_question($check);
+            $this->assertSame([], exercise::errors($check, $question->config, $question->solution), $check);
+            $quba = \question_engine::make_questions_usage_by_activity('qtype_testlab', \context_system::instance());
+            $quba->set_preferred_behaviour('deferredfeedback');
+            $slot = $quba->add_question($question, 2.0);
+            $quba->start_question($slot);
+            $this->assertSame('deferredfeedback', $quba->get_question_attempt($slot)->get_behaviour_name(), $check);
+            $quba->process_action($slot, $question->get_correct_response());
+            $quba->finish_question($slot);
+            $this->assertEquals(2.0, $quba->get_question_mark($slot), $check);
+        }
+    }
+
+    /**
+     * The browser gets nothing that holds the answer of a design.
+     */
+    public function test_design_client_config(): void {
+        $client = exercise::client_config(self::design_question('design_bva')->get_scenario());
+        $this->assertObjectNotHasProperty('program', $client);
+        $this->assertSame([], $client->task->partitions->age);
+        $client = exercise::client_config(self::design_question('design_table')->get_scenario());
+        $this->assertStringNotContainsString('c1 or c2', json_encode($client));
+        $client = exercise::client_config(self::design_question('mutation_kill')->get_scenario());
+        $this->assertObjectHasProperty('program', $client);
+    }
+
+    /**
+     * Empty and foreign responses and questions that do not fit their check.
+     */
+    public function test_design_errors(): void {
+        $question = self::design_question('design_pairwise');
+        $this->assertFalse($question->is_complete_response([]));
+        $this->assertFalse($question->is_complete_response(['files' => '{"rows":[]}']));
+        $this->assertFalse($question->is_complete_response(['files' => '[1]']));
+        $this->assertFalse($question->is_complete_response(['files' => '{"starts":{"age":[]},"tests":[]}']));
+        $examples = exercise::examples();
+        $errors = exercise::errors('design_bva', $examples['design_table'][0], '');
+        $this->assertSame('error_kind', $errors['config'][0]);
+        $errors = exercise::errors('jest_suite', $examples['design_table'][0], '');
+        $this->assertSame('error_module', $errors['config'][0]);
+        $errors = exercise::errors('design_pairwise', $examples['design_pairwise'][0], '{"rows":[[0,0]]}');
+        $this->assertSame('error_solutionfails', $errors['solution'][0]);
+    }
+
+    /**
+     * The feedback of a design names what is missing, and does not quote a hidden program.
+     */
+    public function test_design_feedback(): void {
+        $this->resetAfterTest();
+        $question = self::design_question('mutation_kill');
+        $config = $question->get_scenario();
+        $answer = json_decode('{"tests":[{"in":[0],"expect":5}]}');
+        $context = feedback::design_context($config, \qtype_testlab\local\engine\design::grade($config, $answer));
+        $this->assertFalse($context['full']);
+        $this->assertSame('Score: 0%', $context['score']);
+        $text = implode(' ', array_column($context['lines'], 'text'));
+        $this->assertStringContainsString('the result of the program is 0', $text);
+        $this->assertStringContainsString('line 1', $text);
+        $config->task->hidden = true;
+        $context = feedback::design_context($config, \qtype_testlab\local\engine\design::grade($config, $answer));
+        $this->assertStringNotContainsString('line 1', implode(' ', array_column($context['lines'], 'text')));
+        foreach (['design_bva', 'design_table', 'design_pairwise'] as $check) {
+            $config = self::design_question($check)->get_scenario();
+            $grade = \qtype_testlab\local\engine\design::grade($config, new \stdClass());
+            $this->assertNotEmpty(feedback::design_context($config, $grade)['lines'], $check);
+        }
     }
 }

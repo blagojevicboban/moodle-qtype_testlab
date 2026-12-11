@@ -114,11 +114,16 @@ class schema {
         $design = ($data['module'] ?? null) === 'design';
         $jest = ($data['module'] ?? null) === 'jest';
         $isobject = fn($v) => $v instanceof \stdClass;
+        $inputs = $data['inputs'] ?? null;
+        // Without a task the design is about mutants.
+        $kind = ($data['task'] ?? null) instanceof \stdClass ? ($data['task']->kind ?? null) : 'mutation_kill';
+        $hasinputs = $design && $kind !== 'table' && $kind !== 'pairwise';
         $fields = [
-            'program' => [$design, fn($v) => self::is_text($v, 1, 20000)],
-            'inputs' => [$design, fn($v) => self::is_inputs($v)],
+            'program' => [$hasinputs && $kind !== 'bva', fn($v) => $design
+                ? self::is_program($v, $inputs) : self::is_text($v, 1, 20000)],
+            'inputs' => [$hasinputs, fn($v) => self::is_inputs($v)],
             'files' => [$jest, fn($v) => self::is_files($v)],
-            'task' => [false, $design ? fn($v) => self::is_design_task($v)
+            'task' => [false, $design ? fn($v) => self::is_design_task($v, $inputs)
                 : ($jest ? fn($v) => self::is_jest_task($v, $data['files'] ?? null) : $isobject)],
             'constraints' => [false, $jest ? fn($v) => self::is_jest_constraints($v, $data['files'] ?? null) : $isobject],
         ];
@@ -264,21 +269,140 @@ class schema {
     }
 
     /**
+     * A list of so many items that all pass.
+     *
+     * @param mixed $list
+     * @param int $min
+     * @param int $max
+     * @param callable $test
+     * @return bool
+     */
+    private static function is_list_of($list, int $min, int $max, callable $test): bool {
+        return self::is_list($list, $max, $test) && count($list) >= $min;
+    }
+
+    /**
+     * A program under test: TL whose first function takes the inputs in their order.
+     *
+     * @param mixed $program
+     * @param mixed $inputs the inputs of the same scenario
+     * @return bool
+     */
+    private static function is_program($program, $inputs): bool {
+        if (!self::is_text($program, 1, 20000)) {
+            return false;
+        }
+        $functions = engine\tl::parse($program)['program'];
+        if ($functions === null) {
+            return false;
+        }
+        return !self::is_inputs($inputs) || array_column($inputs, 'name') === $functions[0]['params'];
+    }
+
+    /**
+     * The classes of a boundary value task: for some inputs, the first numbers of the classes after the first one.
+     *
+     * @param mixed $partitions
+     * @param mixed $inputs the inputs of the same scenario
+     * @return bool
+     */
+    private static function is_partitions($partitions, $inputs): bool {
+        if (!($partitions instanceof \stdClass) || !(array) $partitions) {
+            return false;
+        }
+        $known = self::is_inputs($inputs) ? array_column($inputs, null, 'name') : [];
+        foreach ((array) $partitions as $name => $starts) {
+            $input = $known[$name] ?? null;
+            if (
+                $input === null
+                || !self::is_list_of($starts, 1, 10, fn($start) => self::is_in_range($start, $input->min + 1, $input->max))
+            ) {
+                return false;
+            }
+            for ($i = 1; $i < count($starts); $i++) {
+                if ($starts[$i] <= $starts[$i - 1]) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * One action of a decision table.
+     *
+     * @param mixed $action
+     * @param int $count number of conditions
+     * @return bool
+     */
+    private static function is_action($action, int $count): bool {
+        return $action instanceof \stdClass && self::only_keys((array) $action, ['name', 'when'])
+            && self::is_text($action->name ?? null, 1, 100)
+            && engine\boolexpr::parse($action->when ?? null, $count) !== null;
+    }
+
+    /**
+     * One parameter of pairwise testing.
+     *
+     * @param mixed $parameter
+     * @return bool
+     */
+    private static function is_parameter($parameter): bool {
+        return $parameter instanceof \stdClass && self::only_keys((array) $parameter, ['name', 'values'])
+            && self::is_text($parameter->name ?? null, 1, 50)
+            && self::is_list_of($parameter->values ?? null, 2, 6, fn($value) => self::is_text($value, 1, 50));
+    }
+
+    /**
      * The task of the design module.
      *
      * @param mixed $task
+     * @param mixed $inputs the inputs of the same scenario
      * @return bool
      */
-    private static function is_design_task($task): bool {
+    private static function is_design_task($task, $inputs): bool {
         if (!($task instanceof \stdClass)) {
             return false;
         }
         $task = (array) $task;
-        return self::only_keys($task, ['kind', 'mutants', 'maxTests', 'killAtLeast'])
-            && ($task['kind'] ?? null) === 'mutation_kill'
-            && self::is_in_range($task['mutants'] ?? null, 1, 64)
-            && self::is_in_range($task['maxTests'] ?? null, 1, 200)
-            && self::is_in_range($task['killAtLeast'] ?? null, 1, $task['mutants']);
+        $kinds = [
+            'mutation_kill' => ['mutants', 'maxTests', 'killAtLeast', 'hidden'],
+            'bva' => ['partitions', 'maxTests', 'hidden'],
+            'table' => ['conditions', 'actions', 'impossible', 'form', 'maxRules'],
+            'pairwise' => ['parameters', 'maxCases'],
+        ];
+        $kind = $task['kind'] ?? null;
+        if (
+            !is_string($kind) || !isset($kinds[$kind])
+            || !self::only_keys($task, array_merge(['kind', 'spec'], $kinds[$kind]))
+            || (array_key_exists('spec', $task) && !self::is_text($task['spec'], 0, 2000))
+            || (array_key_exists('hidden', $task) && !is_bool($task['hidden']))
+        ) {
+            return false;
+        }
+        switch ($kind) {
+            case 'mutation_kill':
+                return self::is_in_range($task['mutants'] ?? null, 1, 64)
+                    && self::is_in_range($task['maxTests'] ?? null, 1, 200)
+                    && self::is_in_range($task['killAtLeast'] ?? null, 1, $task['mutants']);
+            case 'bva':
+                return self::is_in_range($task['maxTests'] ?? null, 1, 200)
+                    && self::is_partitions($task['partitions'] ?? null, $inputs);
+            case 'table':
+                $conditions = $task['conditions'] ?? null;
+                if (!self::is_list_of($conditions, 1, 6, fn($name) => self::is_text($name, 1, 100))) {
+                    return false;
+                }
+                $count = count($conditions);
+                return self::is_list_of($task['actions'] ?? null, 1, 6, fn($action) => self::is_action($action, $count))
+                    && (!array_key_exists('impossible', $task)
+                        || engine\boolexpr::parse($task['impossible'], $count) !== null)
+                    && (!array_key_exists('form', $task) || $task['form'] === 'table' || $task['form'] === 'graph')
+                    && (!array_key_exists('maxRules', $task) || self::is_in_range($task['maxRules'], 1, 64));
+            default:
+                return self::is_list_of($task['parameters'] ?? null, 2, 8, fn($p) => self::is_parameter($p))
+                    && self::is_in_range($task['maxCases'] ?? null, 1, 200);
+        }
     }
 
     /**

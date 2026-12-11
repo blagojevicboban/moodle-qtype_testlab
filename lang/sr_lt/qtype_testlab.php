@@ -23,8 +23,12 @@
  */
 
 $string['cachedef_results'] = 'Rezultati ocenjenih odgovora';
+$string['check_design_bva'] = 'Dizajn testova: klase ekvivalencije i granične vrednosti';
+$string['check_design_pairwise'] = 'Dizajn testova: parovi vrednosti';
+$string['check_design_table'] = 'Dizajn testova: tabela odlučivanja ili uzročno-posledični graf';
 $string['check_jest_impl'] = 'Učenik piše kod, ocenjuju ga vaši testovi';
 $string['check_jest_suite'] = 'Učenik piše testove, ocenjuju ih mutanti';
+$string['check_mutation_kill'] = 'Dizajn testova: test slučajevi koji ubijaju mutante';
 $string['checktype'] = 'Šta se ocenjuje';
 $string['checktype_help'] = 'Testovi: testovi učenika moraju da prođu na vašem kodu i njegovim ekvivalentnim varijantama, a da padnu na mutantima.
 
@@ -43,20 +47,24 @@ $string['error_change'] = 'Ova izmena ne odgovara svojoj datoteci (find se mora 
 $string['error_checktype'] = 'Izaberite šta se ocenjuje.';
 $string['error_config'] = 'Zadatak nije ispravan: {$a}.';
 $string['error_editable'] = 'constraints.editable mora da navede datoteke učenika, sve u {$a}.';
+$string['error_empty'] = 'U ovoj vežbi nema šta da se pronađe: nijedan mutant se ne razlikuje od programa, ili nijedna kombinacija nije moguća.';
 $string['error_hidden'] = 'task.hidden je samo za pitanja u kojima učenik piše kod.';
-$string['error_module'] = 'Za sada se ocenjuju samo zadaci jediničnog testiranja (modul jest), a ne {$a}.';
+$string['error_kind'] = 'Za ovu proveru treba task.kind "{$a}".';
+$string['error_module'] = 'Za ovu proveru treba scenario modula {$a}.';
 $string['error_nomutants'] = 'Dodajte bar jednog mutanta u task.mutants: bez njega bi svaki test dobio sve bodove.';
 $string['error_solution'] = 'Rešenje mora biti JSON objekat sa sadržajem ovih datoteka: {$a}.';
+$string['error_solutiondesign'] = 'Rešenje mora biti JSON objekat, na primer {"tests": [{"in": [7], "expect": 0}]}.';
 $string['error_solutionfails'] = 'Rešenje ne dobija sve bodove: {$a}';
+$string['examples'] = 'Primeri dizajna testova';
 $string['noresponse'] = 'Nema odgovora';
 $string['norunner'] = 'CodeLab runner nije podešen (Administracija sajta, Dodaci, Tipovi pitanja, TestLab). Učenici mogu da pokreću testove u pregledaču, ali pitanje ocenjujete ručno.';
 $string['notgraded'] = 'Testovi nisu mogli da se pokrenu na serveru. Ovaj odgovor ocenjuje nastavnik.';
-$string['pleasewrite'] = 'Napišite kod pre slanja.';
+$string['pleasewrite'] = 'Upiši odgovor pre predaje.';
 $string['pluginname'] = 'TestLab';
-$string['pluginname_help'] = 'Učenik piše jedinične testove u JavaScript-u, koje ocenjuju mutanti, ili kod, koji ocenjuju vaši testovi.';
+$string['pluginname_help'] = 'Učenik piše jedinične testove u JavaScriptu ili kod koji treba da ih prođe, ili dizajnira test slučajeve: klase ekvivalencije, tabele odlučivanja, parove vrednosti i testove koji ubijaju mutante.';
 $string['pluginnameadding'] = 'Dodavanje TestLab pitanja';
 $string['pluginnameediting'] = 'Izmena TestLab pitanja';
-$string['pluginnamesummary'] = 'Jedinično testiranje u JavaScript-u: testovi koje ocenjuju mutanti ili kod koji ocenjuju testovi.';
+$string['pluginnamesummary'] = 'Testiranje softvera: dizajn testova koji se ocenjuje na serveru i jedinično testiranje JavaScripta.';
 $string['practiceonly'] = 'Ovde možete da pokrenete testove. Pitanje ocenjuje nastavnik.';
 $string['privacy:metadata'] = 'Tip pitanja TestLab ne čuva lične podatke.';
 $string['runnersecret'] = 'Tajni ključ CodeLab runnera';
@@ -65,4 +73,4 @@ $string['runnerurl'] = 'Adresa CodeLab runnera';
 $string['runnerurl_desc'] = 'Na primer https://runner.example.com. Nešifrovane adrese rade samo na ovom računaru ili u privatnoj mreži.';
 $string['solution'] = 'Rešenje (JSON, nije obavezno)';
 $string['solution_help'] = 'Sadržaj datoteka koje piše učenik, u obliku {"tests/price.test.js": "..."}. Kada je runner podešen, pitanje se čuva samo ako rešenje dobija sve bodove.';
-$string['testlabheader'] = 'Zadatak jediničnog testiranja';
+$string['testlabheader'] = 'Vežba iz testiranja softvera';

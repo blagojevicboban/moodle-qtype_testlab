@@ -26,15 +26,17 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot . '/question/type/questionbase.php');
 
+use qtype_testlab\local\engine\design;
 use qtype_testlab\local\exercise;
 use qtype_testlab\local\runner;
 use qtype_testlab\local\schema;
 
 /**
- * A question in which the student writes unit tests (jest_suite) or the code that must pass them (jest_impl).
+ * A question about unit tests (jest_suite, jest_impl) or about test design (design_bva, design_table, design_pairwise,
+ * mutation_kill).
  *
- * The response is one variable, files: a JSON object of the editable files. It is graded on the CodeLab runner; without
- * one the question is practice that the teacher grades.
+ * The response is one variable, files: a JSON object of the editable files, or of the design. Unit tests are graded on the
+ * CodeLab runner, without one the teacher grades them; a design is graded here.
  *
  * @package    qtype_testlab
  * @copyright  2026 Boban Blagojević
@@ -71,14 +73,23 @@ class qtype_testlab_question extends question_graded_automatically {
     }
 
     /**
-     * Without a runner the teacher grades.
+     * Whether the student designs tests rather than writes code.
+     *
+     * @return bool
+     */
+    public function is_design(): bool {
+        return isset(exercise::DESIGN_CHECKS[$this->checktype]);
+    }
+
+    /**
+     * Without a runner the teacher grades unit tests.
      *
      * @param question_attempt $qa
      * @param string $preferredbehaviour
      * @return question_behaviour
      */
     public function make_behaviour(question_attempt $qa, $preferredbehaviour) {
-        if (!runner::is_configured()) {
+        if (!$this->is_design() && !runner::is_configured()) {
             return question_engine::make_behaviour('manualgraded', $qa, $preferredbehaviour);
         }
         return parent::make_behaviour($qa, $preferredbehaviour);
@@ -100,6 +111,9 @@ class qtype_testlab_question extends question_graded_automatically {
      * @return bool
      */
     public function is_complete_response(array $response): bool {
+        if ($this->is_design()) {
+            return exercise::response_design((string) ($response['files'] ?? '')) !== null;
+        }
         return trim(implode('', $this->get_response_files($response) ?? [])) !== '';
     }
 
@@ -141,6 +155,10 @@ class qtype_testlab_question extends question_graded_automatically {
      * @return string
      */
     public function summarise_response(array $response): string {
+        if ($this->is_design()) {
+            $answer = exercise::response_design((string) ($response['files'] ?? ''));
+            return $answer === null ? get_string('noresponse', 'qtype_testlab') : json_encode($answer);
+        }
         $text = '';
         foreach ($this->get_response_files($response) ?? [] as $path => $content) {
             $text .= "--- {$path} ---\n{$content}\n";
@@ -155,7 +173,7 @@ class qtype_testlab_question extends question_graded_automatically {
      */
     public function get_correct_response(): ?array {
         $response = ['files' => (string) $this->solution];
-        return $this->get_response_files($response) === null ? null : $response;
+        return $this->is_complete_response($response) ? $response : null;
     }
 
     /**
@@ -165,6 +183,11 @@ class qtype_testlab_question extends question_graded_automatically {
      * @return array [fraction, question_state]
      */
     public function grade_response(array $response): array {
+        if ($this->is_design()) {
+            $answer = exercise::response_design((string) ($response['files'] ?? ''));
+            $fraction = (float) design::grade($this->get_scenario(), $answer)['fraction'];
+            return [$fraction, question_state::graded_state_for_fraction($fraction)];
+        }
         $files = $this->get_response_files($response) ?? [];
         $result = runner::grade($this->checktype, $this->get_scenario(), $files);
         if ($result === null) {
