@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 (2026-12-12)
+
+First stable release. No change of the checks; needs `filter_testlab` 1.0.0.
+
 ## 0.8.0 (2026-12-12)
 
 - New checks `bug_report`, `test_plan`, `pyramid` and `cards`: the student fills in a form, graded on the server without a

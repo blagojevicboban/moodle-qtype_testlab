@@ -3,7 +3,7 @@
 Quiz questions about software testing, checked on the server by running the same engine as
 [filter_testlab](https://github.com/blagojevicboban/moodle-filter_testlab) in PHP.
 
-**Status: 0.8.0 alpha.** Checks of JavaScript unit testing, web service, web application and server load testing, and five of test design and coverage.
+**Status: 1.0.0 stable.** Checks of JavaScript unit testing, web service, web application and server load testing, and five of test design and coverage.
 
 | Check | The student writes | The mark |
 |---|---|---|
