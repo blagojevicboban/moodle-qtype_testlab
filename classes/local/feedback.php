@@ -241,7 +241,8 @@ class feedback {
         $lines = [];
         foreach ($grade['fields'] as $field) {
             if ($field['ok']) {
-                $lines[] = ['ok' => true, 'info' => false, 'text' => self::text('doc_field_ok', ['label' => $labels[$field['id']]])];
+                $text = self::text('doc_field_ok', ['label' => $labels[$field['id']]]);
+                $lines[] = ['ok' => true, 'info' => false, 'text' => $text];
                 continue;
             }
             foreach ($field['reasons'] as $reason) {

@@ -435,8 +435,8 @@ final class question_test extends \advanced_testcase {
             $this->assertEquals(2.0, $quba->get_question_mark($slot), $check);
         }
         $question = self::design_question('bug_report');
-        $this->assertSame([0.5, \question_state::$gradedpartial],
-            $question->grade_response(['files' => '{"title": "Shipping is charged at exactly 5000", "severity": "2"}']));
+        $response = ['files' => '{"title": "Shipping is charged at exactly 5000", "severity": "2"}'];
+        $this->assertSame([0.5, \question_state::$gradedpartial], $question->grade_response($response));
     }
 
     /**
@@ -491,7 +491,8 @@ final class question_test extends \advanced_testcase {
         $this->assertStringContainsString('Steps: line 1 must be an action', $text);
         $this->assertStringContainsString('Steps: line 2 has an expected result that cannot be checked', $text);
         $config = self::design_question('cards')->get_scenario();
-        $context = feedback::document_context($config, \qtype_testlab\local\engine\docs::grade($config, json_decode('{"c1": "0"}')));
+        $graded = \qtype_testlab\local\engine\docs::grade($config, json_decode('{"c1": "0"}'));
+        $context = feedback::document_context($config, $graded);
         $this->assertSame('Score: 50%', $context['score']);
         $this->assertSame([true, false], array_column($context['lines'], 'ok'));
     }
