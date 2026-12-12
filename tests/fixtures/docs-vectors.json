@@ -1,0 +1,1889 @@
+{
+ "grades": [
+  {
+   "name": "solution of doc-testcase",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "preset": "doc-testcase",
+    "task": {
+     "kind": "test_plan",
+     "fields": [
+      {
+       "id": "title",
+       "label": "Title",
+       "type": "text",
+       "min": 10,
+       "any": [
+        [
+         "login",
+         "sign in",
+         "log in"
+        ]
+       ]
+      },
+      {
+       "id": "precondition",
+       "label": "Precondition",
+       "type": "text",
+       "min": 10,
+       "any": [
+        [
+         "account",
+         "user"
+        ]
+       ]
+      },
+      {
+       "id": "steps",
+       "label": "Steps and expected results",
+       "type": "steps",
+       "min": 3,
+       "any": [
+        [
+         "password"
+        ]
+       ],
+       "hint": "One step per line: action | expected result"
+      },
+      {
+       "id": "data",
+       "label": "Test data",
+       "type": "text",
+       "min": 5,
+       "any": [
+        [
+         "@",
+         "user",
+         "name"
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "response": {
+    "title": "Login with a wrong password",
+    "precondition": "An account exists and the user is signed out",
+    "steps": "Open the login page | The login form is shown\nType the user name and a wrong password | The fields are filled\nPress Sign in | The message \"Wrong user name or password\" is shown and the password field is empty",
+    "data": "ana@example.com and a wrong password"
+   },
+   "result": {
+    "kind": "document",
+    "task": "test_plan",
+    "fields": [
+     {
+      "id": "title",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "precondition",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "steps",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "data",
+      "ok": true,
+      "reasons": []
+     }
+    ],
+    "passed": 4,
+    "total": 4,
+    "fraction": 1
+   }
+  },
+  {
+   "name": "solution of doc-bugreport",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "preset": "doc-bugreport",
+    "task": {
+     "kind": "bug_report",
+     "fields": [
+      {
+       "id": "title",
+       "label": "Title",
+       "type": "text",
+       "min": 15,
+       "any": [
+        [
+         "shipping",
+         "delivery"
+        ]
+       ],
+       "forbid": [
+        "not working"
+       ]
+      },
+      {
+       "id": "steps",
+       "label": "Steps to reproduce",
+       "type": "steps",
+       "min": 3,
+       "any": [
+        [
+         "5000"
+        ]
+       ]
+      },
+      {
+       "id": "expected",
+       "label": "Expected result",
+       "type": "text",
+       "min": 10,
+       "any": [
+        [
+         "free",
+         "0"
+        ]
+       ]
+      },
+      {
+       "id": "actual",
+       "label": "Actual result",
+       "type": "text",
+       "min": 10,
+       "any": [
+        [
+         "300",
+         "charged",
+         "paid"
+        ]
+       ]
+      },
+      {
+       "id": "type",
+       "label": "Kind of defect",
+       "type": "select",
+       "options": [
+        "Boundary value",
+        "Wrong text",
+        "Slow response",
+        "Layout"
+       ],
+       "answer": 0
+      },
+      {
+       "id": "severity",
+       "label": "Severity",
+       "type": "select",
+       "options": [
+        "Blocker",
+        "Major",
+        "Minor",
+        "Trivial"
+       ],
+       "answer": 1
+      }
+     ]
+    }
+   },
+   "response": {
+    "title": "Shipping is charged for an order of exactly 5000",
+    "steps": "Add items worth 5000 to the cart | The total is 5000\nOpen the cart | The shipping line is shown\nLook at the shipping line | It shows 300 although the order is of 5000",
+    "expected": "Shipping is free for an order of 5000 or more",
+    "actual": "Shipping of 300 is charged for exactly 5000",
+    "type": "0",
+    "severity": "1"
+   },
+   "result": {
+    "kind": "document",
+    "task": "bug_report",
+    "fields": [
+     {
+      "id": "title",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "steps",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "expected",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "actual",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "type",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "severity",
+      "ok": true,
+      "reasons": []
+     }
+    ],
+    "passed": 6,
+    "total": 6,
+    "fraction": 1
+   }
+  },
+  {
+   "name": "solution of doc-pyramid",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "preset": "doc-pyramid",
+    "task": {
+     "kind": "pyramid",
+     "fields": [
+      {
+       "id": "unit",
+       "label": "Seconds of the unit tests",
+       "type": "number",
+       "answer": 3
+      },
+      {
+       "id": "integration",
+       "label": "Seconds of the integration tests",
+       "type": "number",
+       "answer": 16
+      },
+      {
+       "id": "ui",
+       "label": "Seconds of the interface tests",
+       "type": "number",
+       "answer": 60
+      },
+      {
+       "id": "total",
+       "label": "Seconds of the whole suite",
+       "type": "number",
+       "answer": 79
+      },
+      {
+       "id": "level",
+       "label": "Which level takes the most time?",
+       "type": "select",
+       "options": [
+        "Unit",
+        "Integration",
+        "Interface"
+       ],
+       "answer": 2
+      },
+      {
+       "id": "share",
+       "label": "Percent of the time taken by the interface tests (rounded down)",
+       "type": "number",
+       "answer": 75
+      }
+     ]
+    }
+   },
+   "response": {
+    "unit": "3",
+    "integration": "16",
+    "ui": "60",
+    "total": "79",
+    "level": "2",
+    "share": "75"
+   },
+   "result": {
+    "kind": "document",
+    "task": "pyramid",
+    "fields": [
+     {
+      "id": "unit",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "integration",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "ui",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "total",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "level",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "share",
+      "ok": true,
+      "reasons": []
+     }
+    ],
+    "passed": 6,
+    "total": 6,
+    "fraction": 1
+   }
+  },
+  {
+   "name": "solution of doc-terms",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "preset": "doc-terms",
+    "task": {
+     "kind": "cards",
+     "fields": [
+      {
+       "id": "c1",
+       "label": "A programmer mixes up < and <= while writing a function.",
+       "type": "select",
+       "options": [
+        "Error",
+        "Defect",
+        "Failure"
+       ],
+       "answer": 0
+      },
+      {
+       "id": "c2",
+       "label": "The line if (age < 7) sits in the code, but the rule says that 7 years old are free.",
+       "type": "select",
+       "options": [
+        "Error",
+        "Defect",
+        "Failure"
+       ],
+       "answer": 1
+      },
+      {
+       "id": "c3",
+       "label": "A tester sees that the shop charges a 7 year old for a ticket.",
+       "type": "select",
+       "options": [
+        "Error",
+        "Defect",
+        "Failure"
+       ],
+       "answer": 2
+      },
+      {
+       "id": "c4",
+       "label": "A wrong condition is in the code of a function that nobody has called yet.",
+       "type": "select",
+       "options": [
+        "Error",
+        "Defect",
+        "Failure"
+       ],
+       "answer": 1
+      },
+      {
+       "id": "c5",
+       "label": "The page shows a wrong total after the user presses Pay.",
+       "type": "select",
+       "options": [
+        "Error",
+        "Defect",
+        "Failure"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   },
+   "response": {
+    "c1": "0",
+    "c2": "1",
+    "c3": "2",
+    "c4": "1",
+    "c5": "2"
+   },
+   "result": {
+    "kind": "document",
+    "task": "cards",
+    "fields": [
+     {
+      "id": "c1",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "c2",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "c3",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "c4",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "c5",
+      "ok": true,
+      "reasons": []
+     }
+    ],
+    "passed": 5,
+    "total": 5,
+    "fraction": 1
+   }
+  },
+  {
+   "name": "nothing answered",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "preset": "doc-testcase",
+    "task": {
+     "kind": "test_plan",
+     "fields": [
+      {
+       "id": "title",
+       "label": "Title",
+       "type": "text",
+       "min": 10,
+       "any": [
+        [
+         "login",
+         "sign in",
+         "log in"
+        ]
+       ]
+      },
+      {
+       "id": "precondition",
+       "label": "Precondition",
+       "type": "text",
+       "min": 10,
+       "any": [
+        [
+         "account",
+         "user"
+        ]
+       ]
+      },
+      {
+       "id": "steps",
+       "label": "Steps and expected results",
+       "type": "steps",
+       "min": 3,
+       "any": [
+        [
+         "password"
+        ]
+       ],
+       "hint": "One step per line: action | expected result"
+      },
+      {
+       "id": "data",
+       "label": "Test data",
+       "type": "text",
+       "min": 5,
+       "any": [
+        [
+         "@",
+         "user",
+         "name"
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "response": {},
+   "result": {
+    "kind": "document",
+    "task": "test_plan",
+    "fields": [
+     {
+      "id": "title",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     },
+     {
+      "id": "precondition",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     },
+     {
+      "id": "steps",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     },
+     {
+      "id": "data",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     }
+    ],
+    "passed": 0,
+    "total": 4,
+    "fraction": 0
+   }
+  },
+  {
+   "name": "the response is a list",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "preset": "doc-testcase",
+    "task": {
+     "kind": "test_plan",
+     "fields": [
+      {
+       "id": "title",
+       "label": "Title",
+       "type": "text",
+       "min": 10,
+       "any": [
+        [
+         "login",
+         "sign in",
+         "log in"
+        ]
+       ]
+      },
+      {
+       "id": "precondition",
+       "label": "Precondition",
+       "type": "text",
+       "min": 10,
+       "any": [
+        [
+         "account",
+         "user"
+        ]
+       ]
+      },
+      {
+       "id": "steps",
+       "label": "Steps and expected results",
+       "type": "steps",
+       "min": 3,
+       "any": [
+        [
+         "password"
+        ]
+       ],
+       "hint": "One step per line: action | expected result"
+      },
+      {
+       "id": "data",
+       "label": "Test data",
+       "type": "text",
+       "min": 5,
+       "any": [
+        [
+         "@",
+         "user",
+         "name"
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "response": [],
+   "result": {
+    "kind": "document",
+    "task": "test_plan",
+    "fields": [
+     {
+      "id": "title",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     },
+     {
+      "id": "precondition",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     },
+     {
+      "id": "steps",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     },
+     {
+      "id": "data",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     }
+    ],
+    "passed": 0,
+    "total": 4,
+    "fraction": 0
+   }
+  },
+  {
+   "name": "not text",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "preset": "doc-pyramid",
+    "task": {
+     "kind": "pyramid",
+     "fields": [
+      {
+       "id": "unit",
+       "label": "Seconds of the unit tests",
+       "type": "number",
+       "answer": 3
+      },
+      {
+       "id": "integration",
+       "label": "Seconds of the integration tests",
+       "type": "number",
+       "answer": 16
+      },
+      {
+       "id": "ui",
+       "label": "Seconds of the interface tests",
+       "type": "number",
+       "answer": 60
+      },
+      {
+       "id": "total",
+       "label": "Seconds of the whole suite",
+       "type": "number",
+       "answer": 79
+      },
+      {
+       "id": "level",
+       "label": "Which level takes the most time?",
+       "type": "select",
+       "options": [
+        "Unit",
+        "Integration",
+        "Interface"
+       ],
+       "answer": 2
+      },
+      {
+       "id": "share",
+       "label": "Percent of the time taken by the interface tests (rounded down)",
+       "type": "number",
+       "answer": 75
+      }
+     ]
+    }
+   },
+   "response": {
+    "unit": 3,
+    "integration": [
+     16
+    ],
+    "ui": null
+   },
+   "result": {
+    "kind": "document",
+    "task": "pyramid",
+    "fields": [
+     {
+      "id": "unit",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     },
+     {
+      "id": "integration",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     },
+     {
+      "id": "ui",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     },
+     {
+      "id": "total",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     },
+     {
+      "id": "level",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     },
+     {
+      "id": "share",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "empty"
+       }
+      ]
+     }
+    ],
+    "passed": 0,
+    "total": 6,
+    "fraction": 0
+   }
+  },
+  {
+   "name": "text: short and missing",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "bug_report",
+     "fields": [
+      {
+       "id": "a",
+       "label": "A",
+       "type": "text",
+       "min": 5,
+       "any": [
+        [
+         "Šuma",
+         "LES"
+        ],
+        [
+         "pas"
+        ]
+       ],
+       "forbid": [
+        "nikad"
+       ]
+      },
+      {
+       "id": "b",
+       "label": "B",
+       "type": "text"
+      }
+     ]
+    }
+   },
+   "response": {
+    "a": " šum ",
+    "b": "x"
+   },
+   "result": {
+    "kind": "document",
+    "task": "bug_report",
+    "fields": [
+     {
+      "id": "a",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "short",
+        "min": 5
+       },
+       {
+        "code": "missing",
+        "group": 1
+       },
+       {
+        "code": "missing",
+        "group": 2
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "ok": true,
+      "reasons": []
+     }
+    ],
+    "passed": 1,
+    "total": 2,
+    "fraction": 0.5
+   }
+  },
+  {
+   "name": "text: forbidden and a group missing",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "bug_report",
+     "fields": [
+      {
+       "id": "a",
+       "label": "A",
+       "type": "text",
+       "min": 5,
+       "any": [
+        [
+         "Šuma",
+         "LES"
+        ],
+        [
+         "pas"
+        ]
+       ],
+       "forbid": [
+        "nikad"
+       ]
+      },
+      {
+       "id": "b",
+       "label": "B",
+       "type": "text"
+      }
+     ]
+    }
+   },
+   "response": {
+    "a": "ŠUMA koja nikad ne prestaje",
+    "b": "x"
+   },
+   "result": {
+    "kind": "document",
+    "task": "bug_report",
+    "fields": [
+     {
+      "id": "a",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "missing",
+        "group": 2
+       },
+       {
+        "code": "forbidden",
+        "word": "nikad"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "ok": true,
+      "reasons": []
+     }
+    ],
+    "passed": 1,
+    "total": 2,
+    "fraction": 0.5
+   }
+  },
+  {
+   "name": "text: all right in upper case",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "bug_report",
+     "fields": [
+      {
+       "id": "a",
+       "label": "A",
+       "type": "text",
+       "min": 5,
+       "any": [
+        [
+         "Šuma",
+         "LES"
+        ],
+        [
+         "pas"
+        ]
+       ],
+       "forbid": [
+        "nikad"
+       ]
+      },
+      {
+       "id": "b",
+       "label": "B",
+       "type": "text"
+      }
+     ]
+    }
+   },
+   "response": {
+    "a": "Les i PAS",
+    "b": "   y \n"
+   },
+   "result": {
+    "kind": "document",
+    "task": "bug_report",
+    "fields": [
+     {
+      "id": "a",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "b",
+      "ok": true,
+      "reasons": []
+     }
+    ],
+    "passed": 2,
+    "total": 2,
+    "fraction": 1
+   }
+  },
+  {
+   "name": "text: Cyrillic is cased too",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "bug_report",
+     "fields": [
+      {
+       "id": "a",
+       "label": "A",
+       "type": "text",
+       "any": [
+        [
+         "ШУМА"
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "response": {
+    "a": "шума"
+   },
+   "result": {
+    "kind": "document",
+    "task": "bug_report",
+    "fields": [
+     {
+      "id": "a",
+      "ok": true,
+      "reasons": []
+     }
+    ],
+    "passed": 1,
+    "total": 1,
+    "fraction": 1
+   }
+  },
+  {
+   "name": "text: counted in code points",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "bug_report",
+     "fields": [
+      {
+       "id": "a",
+       "label": "A",
+       "type": "text",
+       "min": 3
+      }
+     ]
+    }
+   },
+   "response": {
+    "a": "😀😀"
+   },
+   "result": {
+    "kind": "document",
+    "task": "bug_report",
+    "fields": [
+     {
+      "id": "a",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "short",
+        "min": 3
+       }
+      ]
+     }
+    ],
+    "passed": 0,
+    "total": 1,
+    "fraction": 0
+   }
+  },
+  {
+   "name": "steps: right",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "test_plan",
+     "fields": [
+      {
+       "id": "s",
+       "label": "S",
+       "type": "steps",
+       "min": 3,
+       "max": 4,
+       "any": [
+        [
+         "open"
+        ]
+       ],
+       "forbid": [
+        "maybe"
+       ]
+      }
+     ]
+    }
+   },
+   "response": {
+    "s": "Open the page | the form is shown\nType a name | it appears in the field\nPress Save | A message is shown"
+   },
+   "result": {
+    "kind": "document",
+    "task": "test_plan",
+    "fields": [
+     {
+      "id": "s",
+      "ok": true,
+      "reasons": []
+     }
+    ],
+    "passed": 1,
+    "total": 1,
+    "fraction": 1
+   }
+  },
+  {
+   "name": "steps: too few",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "test_plan",
+     "fields": [
+      {
+       "id": "s",
+       "label": "S",
+       "type": "steps",
+       "min": 3,
+       "max": 4,
+       "any": [
+        [
+         "open"
+        ]
+       ],
+       "forbid": [
+        "maybe"
+       ]
+      }
+     ]
+    }
+   },
+   "response": {
+    "s": "Open the page | the form is shown"
+   },
+   "result": {
+    "kind": "document",
+    "task": "test_plan",
+    "fields": [
+     {
+      "id": "s",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "count",
+        "min": 3,
+        "max": 4
+       }
+      ]
+     }
+    ],
+    "passed": 0,
+    "total": 1,
+    "fraction": 0
+   }
+  },
+  {
+   "name": "steps: too many",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "test_plan",
+     "fields": [
+      {
+       "id": "s",
+       "label": "S",
+       "type": "steps",
+       "min": 3,
+       "max": 4,
+       "any": [
+        [
+         "open"
+        ]
+       ],
+       "forbid": [
+        "maybe"
+       ]
+      }
+     ]
+    }
+   },
+   "response": {
+    "s": "Open page 0 | something else 0\nOpen page 1 | something else 1\nOpen page 2 | something else 2\nOpen page 3 | something else 3\nOpen page 4 | something else 4"
+   },
+   "result": {
+    "kind": "document",
+    "task": "test_plan",
+    "fields": [
+     {
+      "id": "s",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "count",
+        "min": 3,
+        "max": 4
+       }
+      ]
+     }
+    ],
+    "passed": 0,
+    "total": 1,
+    "fraction": 0
+   }
+  },
+  {
+   "name": "steps: format",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "test_plan",
+     "fields": [
+      {
+       "id": "s",
+       "label": "S",
+       "type": "steps",
+       "min": 3,
+       "max": 4,
+       "any": [
+        [
+         "open"
+        ]
+       ],
+       "forbid": [
+        "maybe"
+       ]
+      }
+     ]
+    }
+   },
+   "response": {
+    "s": "Open the page\n | nothing\nab | cd\nOpen the page | shown on screen"
+   },
+   "result": {
+    "kind": "document",
+    "task": "test_plan",
+    "fields": [
+     {
+      "id": "s",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "format",
+        "line": 1
+       },
+       {
+        "code": "format",
+        "line": 2
+       },
+       {
+        "code": "format",
+        "line": 3
+       }
+      ]
+     }
+    ],
+    "passed": 0,
+    "total": 1,
+    "fraction": 0
+   }
+  },
+  {
+   "name": "steps: vague results",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "test_plan",
+     "fields": [
+      {
+       "id": "s",
+       "label": "S",
+       "type": "steps",
+       "min": 3,
+       "max": 4,
+       "any": [
+        [
+         "open"
+        ]
+       ],
+       "forbid": [
+        "maybe"
+       ]
+      }
+     ]
+    }
+   },
+   "response": {
+    "s": "Open a | works\nOpen b | OK.\nOpen c | As Expected!  \nOpen d | it works"
+   },
+   "result": {
+    "kind": "document",
+    "task": "test_plan",
+    "fields": [
+     {
+      "id": "s",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "vague",
+        "line": 1
+       },
+       {
+        "code": "vague",
+        "line": 2
+       },
+       {
+        "code": "vague",
+        "line": 3
+       },
+       {
+        "code": "vague",
+        "line": 4
+       }
+      ]
+     }
+    ],
+    "passed": 0,
+    "total": 1,
+    "fraction": 0
+   }
+  },
+  {
+   "name": "steps: duplicates, blank lines and CRLF",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "test_plan",
+     "fields": [
+      {
+       "id": "s",
+       "label": "S",
+       "type": "steps",
+       "min": 3,
+       "max": 4,
+       "any": [
+        [
+         "open"
+        ]
+       ],
+       "forbid": [
+        "maybe"
+       ]
+      }
+     ]
+    }
+   },
+   "response": {
+    "s": "Open  the   page | shown\r\n\r\n open the page | shown again\r\nOpen the PAGE | and again\rClick it | maybe"
+   },
+   "result": {
+    "kind": "document",
+    "task": "test_plan",
+    "fields": [
+     {
+      "id": "s",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "duplicate",
+        "line": 2
+       },
+       {
+        "code": "duplicate",
+        "line": 3
+       },
+       {
+        "code": "forbidden",
+        "word": "maybe"
+       }
+      ]
+     }
+    ],
+    "passed": 0,
+    "total": 1,
+    "fraction": 0
+   }
+  },
+  {
+   "name": "steps: own vague words",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "test_plan",
+     "fields": [
+      {
+       "id": "s",
+       "label": "S",
+       "type": "steps",
+       "min": 1,
+       "vague": [
+        "u redu",
+        "RADI"
+       ]
+      }
+     ]
+    }
+   },
+   "response": {
+    "s": "Otvori stranu | radi\nOtvori drugu | U redu"
+   },
+   "result": {
+    "kind": "document",
+    "task": "test_plan",
+    "fields": [
+     {
+      "id": "s",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "vague",
+        "line": 1
+       },
+       {
+        "code": "vague",
+        "line": 2
+       }
+      ]
+     }
+    ],
+    "passed": 0,
+    "total": 1,
+    "fraction": 0
+   }
+  },
+  {
+   "name": "steps: pipe inside the result",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "test_plan",
+     "fields": [
+      {
+       "id": "s",
+       "label": "S",
+       "type": "steps",
+       "min": 1,
+       "max": 1
+      }
+     ]
+    }
+   },
+   "response": {
+    "s": "Type a|b | the pipe is kept"
+   },
+   "result": {
+    "kind": "document",
+    "task": "test_plan",
+    "fields": [
+     {
+      "id": "s",
+      "ok": true,
+      "reasons": []
+     }
+    ],
+    "passed": 1,
+    "total": 1,
+    "fraction": 1
+   }
+  },
+  {
+   "name": "numbers: all right",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "pyramid",
+     "fields": [
+      {
+       "id": "n",
+       "label": "N",
+       "type": "number",
+       "answer": 10,
+       "tolerance": 2
+      },
+      {
+       "id": "m",
+       "label": "M",
+       "type": "number",
+       "answer": -5
+      },
+      {
+       "id": "s",
+       "label": "S",
+       "type": "select",
+       "options": [
+        "x",
+        "y",
+        "z"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   },
+   "response": {
+    "n": "12",
+    "m": "-5",
+    "s": "2"
+   },
+   "result": {
+    "kind": "document",
+    "task": "pyramid",
+    "fields": [
+     {
+      "id": "n",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "m",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "s",
+      "ok": true,
+      "reasons": []
+     }
+    ],
+    "passed": 3,
+    "total": 3,
+    "fraction": 1
+   }
+  },
+  {
+   "name": "numbers: edge of the tolerance",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "pyramid",
+     "fields": [
+      {
+       "id": "n",
+       "label": "N",
+       "type": "number",
+       "answer": 10,
+       "tolerance": 2
+      },
+      {
+       "id": "m",
+       "label": "M",
+       "type": "number",
+       "answer": -5
+      },
+      {
+       "id": "s",
+       "label": "S",
+       "type": "select",
+       "options": [
+        "x",
+        "y",
+        "z"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   },
+   "response": {
+    "n": "8",
+    "m": " -5 ",
+    "s": "2"
+   },
+   "result": {
+    "kind": "document",
+    "task": "pyramid",
+    "fields": [
+     {
+      "id": "n",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "m",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "s",
+      "ok": true,
+      "reasons": []
+     }
+    ],
+    "passed": 3,
+    "total": 3,
+    "fraction": 1
+   }
+  },
+  {
+   "name": "numbers: outside",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "pyramid",
+     "fields": [
+      {
+       "id": "n",
+       "label": "N",
+       "type": "number",
+       "answer": 10,
+       "tolerance": 2
+      },
+      {
+       "id": "m",
+       "label": "M",
+       "type": "number",
+       "answer": -5
+      },
+      {
+       "id": "s",
+       "label": "S",
+       "type": "select",
+       "options": [
+        "x",
+        "y",
+        "z"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   },
+   "response": {
+    "n": "13",
+    "m": "5",
+    "s": "1"
+   },
+   "result": {
+    "kind": "document",
+    "task": "pyramid",
+    "fields": [
+     {
+      "id": "n",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "wrong"
+       }
+      ]
+     },
+     {
+      "id": "m",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "wrong"
+       }
+      ]
+     },
+     {
+      "id": "s",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "wrong"
+       }
+      ]
+     }
+    ],
+    "passed": 0,
+    "total": 3,
+    "fraction": 0
+   }
+  },
+  {
+   "name": "numbers: not numbers",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "pyramid",
+     "fields": [
+      {
+       "id": "n",
+       "label": "N",
+       "type": "number",
+       "answer": 10,
+       "tolerance": 2
+      },
+      {
+       "id": "m",
+       "label": "M",
+       "type": "number",
+       "answer": -5
+      },
+      {
+       "id": "s",
+       "label": "S",
+       "type": "select",
+       "options": [
+        "x",
+        "y",
+        "z"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   },
+   "response": {
+    "n": "10.5",
+    "m": "1e3",
+    "s": "z"
+   },
+   "result": {
+    "kind": "document",
+    "task": "pyramid",
+    "fields": [
+     {
+      "id": "n",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "notnumber"
+       }
+      ]
+     },
+     {
+      "id": "m",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "notnumber"
+       }
+      ]
+     },
+     {
+      "id": "s",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "wrong"
+       }
+      ]
+     }
+    ],
+    "passed": 0,
+    "total": 3,
+    "fraction": 0
+   }
+  },
+  {
+   "name": "numbers: too long and an index out of the options",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "pyramid",
+     "fields": [
+      {
+       "id": "n",
+       "label": "N",
+       "type": "number",
+       "answer": 10,
+       "tolerance": 2
+      },
+      {
+       "id": "m",
+       "label": "M",
+       "type": "number",
+       "answer": -5
+      },
+      {
+       "id": "s",
+       "label": "S",
+       "type": "select",
+       "options": [
+        "x",
+        "y",
+        "z"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   },
+   "response": {
+    "n": "12345678901",
+    "m": "-5",
+    "s": "7"
+   },
+   "result": {
+    "kind": "document",
+    "task": "pyramid",
+    "fields": [
+     {
+      "id": "n",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "notnumber"
+       }
+      ]
+     },
+     {
+      "id": "m",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "s",
+      "ok": false,
+      "reasons": [
+       {
+        "code": "wrong"
+       }
+      ]
+     }
+    ],
+    "passed": 1,
+    "total": 3,
+    "fraction": 0.3333333333333333
+   }
+  },
+  {
+   "name": "select: a leading zero is still the index",
+   "config": {
+    "schema": "testlab-v1",
+    "module": "document",
+    "task": {
+     "kind": "pyramid",
+     "fields": [
+      {
+       "id": "n",
+       "label": "N",
+       "type": "number",
+       "answer": 10,
+       "tolerance": 2
+      },
+      {
+       "id": "m",
+       "label": "M",
+       "type": "number",
+       "answer": -5
+      },
+      {
+       "id": "s",
+       "label": "S",
+       "type": "select",
+       "options": [
+        "x",
+        "y",
+        "z"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   },
+   "response": {
+    "n": "10",
+    "m": "-5",
+    "s": "02"
+   },
+   "result": {
+    "kind": "document",
+    "task": "pyramid",
+    "fields": [
+     {
+      "id": "n",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "m",
+      "ok": true,
+      "reasons": []
+     },
+     {
+      "id": "s",
+      "ok": true,
+      "reasons": []
+     }
+    ],
+    "passed": 3,
+    "total": 3,
+    "fraction": 1
+   }
+  }
+ ]
+}

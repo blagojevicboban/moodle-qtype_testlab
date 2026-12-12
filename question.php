@@ -27,6 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->dirroot . '/question/type/questionbase.php');
 
 use qtype_testlab\local\engine\design;
+use qtype_testlab\local\engine\docs;
 use qtype_testlab\local\exercise;
 use qtype_testlab\local\runner;
 use qtype_testlab\local\schema;
@@ -73,12 +74,31 @@ class qtype_testlab_question extends question_graded_automatically {
     }
 
     /**
-     * Whether the student designs tests rather than writes code.
+     * Whether this plugin grades the response itself, without a runner: test design and documents.
      *
      * @return bool
      */
     public function is_design(): bool {
-        return isset(exercise::DESIGN_CHECKS[$this->checktype]);
+        return exercise::graded_here($this->checktype);
+    }
+
+    /**
+     * Whether the response is a document, a form filled in.
+     *
+     * @return bool
+     */
+    public function is_document(): bool {
+        return in_array($this->checktype, exercise::DOC_CHECKS, true);
+    }
+
+    /**
+     * The response of a document question.
+     *
+     * @param array $response
+     * @return \stdClass|null
+     */
+    protected function get_response_document(array $response): ?\stdClass {
+        return exercise::response_document((string) ($response['files'] ?? ''));
     }
 
     /**
@@ -111,6 +131,9 @@ class qtype_testlab_question extends question_graded_automatically {
      * @return bool
      */
     public function is_complete_response(array $response): bool {
+        if ($this->is_document()) {
+            return $this->get_response_document($response) !== null;
+        }
         if ($this->is_design()) {
             return exercise::response_design((string) ($response['files'] ?? '')) !== null;
         }
@@ -156,7 +179,8 @@ class qtype_testlab_question extends question_graded_automatically {
      */
     public function summarise_response(array $response): string {
         if ($this->is_design()) {
-            $answer = exercise::response_design((string) ($response['files'] ?? ''));
+            $answer = $this->is_document() ? $this->get_response_document($response)
+                : exercise::response_design((string) ($response['files'] ?? ''));
             return $answer === null ? get_string('noresponse', 'qtype_testlab') : json_encode($answer);
         }
         $text = '';
@@ -183,6 +207,10 @@ class qtype_testlab_question extends question_graded_automatically {
      * @return array [fraction, question_state]
      */
     public function grade_response(array $response): array {
+        if ($this->is_document()) {
+            $fraction = (float) docs::grade($this->get_scenario(), $this->get_response_document($response))['fraction'];
+            return [$fraction, question_state::graded_state_for_fraction($fraction)];
+        }
         if ($this->is_design()) {
             $answer = exercise::response_design((string) ($response['files'] ?? ''));
             $fraction = (float) design::grade($this->get_scenario(), $answer)['fraction'];

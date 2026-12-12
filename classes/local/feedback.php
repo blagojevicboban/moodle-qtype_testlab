@@ -227,6 +227,38 @@ class feedback {
     }
 
     /**
+     * The template context of filter_testlab/designresults for a document, as filter_testlab/doc/results builds it.
+     *
+     * @param \stdClass $config
+     * @param array $grade of engine\docs::grade()
+     * @return array
+     */
+    public static function document_context(\stdClass $config, array $grade): array {
+        $labels = [];
+        foreach ($config->task->fields as $field) {
+            $labels[$field->id] = $field->label;
+        }
+        $lines = [];
+        foreach ($grade['fields'] as $field) {
+            if ($field['ok']) {
+                $lines[] = ['ok' => true, 'info' => false, 'text' => self::text('doc_field_ok', ['label' => $labels[$field['id']]])];
+                continue;
+            }
+            foreach ($field['reasons'] as $reason) {
+                $code = $reason['code'];
+                unset($reason['code']);
+                $lines[] = ['ok' => false, 'info' => false,
+                    'text' => self::text('doc_r_' . $code, ['label' => $labels[$field['id']]] + $reason)];
+            }
+        }
+        return [
+            'full' => $grade['fraction'] == 1,
+            'score' => self::text('design_score', ['score' => (int) floor($grade['fraction'] * 100 + 1e-9)]),
+            'lines' => $lines,
+        ];
+    }
+
+    /**
      * Whole percent of a part.
      *
      * @param int $part

@@ -126,6 +126,7 @@ class schema {
             $design => fn($v) => self::is_design_task($v, $inputs),
             $coverage => fn($v) => self::is_coverage_task($v, $data['program'] ?? null),
             $jest => fn($v) => self::is_jest_task($v, $data['files'] ?? null),
+            ($data['module'] ?? null) === 'document' => fn($v) => self::is_document_task($v),
             default => $isobject,
         };
         $fields = [
@@ -134,7 +135,7 @@ class schema {
             'inputs' => [$hasinputs, fn($v) => self::is_inputs($v)],
             'files' => [$jest, fn($v) => self::is_files($v)
                 && ($model === null || array_key_exists($model, (array) $v))],
-            'task' => [$coverage, $tasktest],
+            'task' => [$coverage || ($data['module'] ?? null) === 'document', $tasktest],
             'constraints' => [false, $jest ? fn($v) => self::is_jest_constraints($v, $data['files'] ?? null) : $isobject],
         ];
         foreach ($fields as $key => [$required, $test]) {
@@ -292,6 +293,99 @@ class schema {
      */
     private static function is_list_of($list, int $min, int $max, callable $test): bool {
         return self::is_list($list, $max, $test) && count($list) >= $min;
+    }
+
+    /**
+     * A list of 1 to max words.
+     *
+     * @param mixed $list
+     * @param int $max
+     * @return bool
+     */
+    private static function is_words($list, int $max): bool {
+        return self::is_list_of($list, 1, $max, fn($word) => self::is_text($word, 1, 50));
+    }
+
+    /**
+     * The parts of a field of a document that depend on its type.
+     *
+     * @param array $field
+     * @return bool
+     */
+    private static function is_field_content(array $field): bool {
+        $common = (!array_key_exists('any', $field)
+                || self::is_list_of($field['any'], 1, 6, fn($group) => self::is_words($group, 8)))
+            && (!array_key_exists('forbid', $field) || self::is_words($field['forbid'], 8));
+        if ($field['type'] === 'text') {
+            return $common && (!array_key_exists('min', $field) || self::is_in_range($field['min'], 1, 2000));
+        }
+        if ($field['type'] === 'select') {
+            return self::is_list_of($field['options'] ?? null, 2, 8, fn($option) => self::is_text($option, 1, 200))
+                && self::is_in_range($field['answer'] ?? null, 0, count($field['options']) - 1);
+        }
+        if ($field['type'] === 'number') {
+            return self::is_in_range($field['answer'] ?? null, -1000000000, 1000000000)
+                && (!array_key_exists('tolerance', $field) || self::is_in_range($field['tolerance'], 0, 1000000));
+        }
+        $min = array_key_exists('min', $field) ? $field['min'] : 2;
+        return $common && self::is_in_range($min, 1, 20)
+            && (!array_key_exists('max', $field) || self::is_in_range($field['max'], $min, 30))
+            && (!array_key_exists('vague', $field) || self::is_words($field['vague'], 20));
+    }
+
+    /**
+     * One field of a document task.
+     *
+     * @param mixed $field
+     * @return bool
+     */
+    private static function is_doc_field($field): bool {
+        if (!($field instanceof \stdClass)) {
+            return false;
+        }
+        $field = (array) $field;
+        $type = $field['type'] ?? null;
+        if (!is_string($type) || !in_array($type, engine\docs::FIELD_TYPES, true)) {
+            return false;
+        }
+        $keys = ['id', 'label', 'type', 'hint', ...engine\docs::FIELD_KEYS[$type]];
+        $id = $field['id'] ?? null;
+        return self::only_keys($field, $keys) && is_string($id) && preg_match('/^[a-z][a-z0-9_]{0,31}\z/', $id)
+            && self::is_text($field['label'] ?? null, 1, 200)
+            && (!array_key_exists('hint', $field) || self::is_text($field['hint'], 0, 300))
+            && self::is_field_content($field);
+    }
+
+    /**
+     * The task of the document module: a kind and fields with different ids.
+     *
+     * @param mixed $task
+     * @return bool
+     */
+    private static function is_document_task($task): bool {
+        if (!($task instanceof \stdClass)) {
+            return false;
+        }
+        $task = (array) $task;
+        $kind = $task['kind'] ?? null;
+        if (
+            !self::only_keys($task, ['kind', 'spec', 'fields']) || !is_string($kind)
+            || !in_array($kind, engine\docs::KINDS, true)
+            || (array_key_exists('spec', $task) && !self::is_text($task['spec'], 0, 2000))
+            || !self::is_list_of($task['fields'] ?? null, 1, 16, fn($field) => self::is_doc_field($field))
+        ) {
+            return false;
+        }
+        $types = array_map(fn($field) => $field->type, $task['fields']);
+        if (count(array_unique(array_map(fn($field) => $field->id, $task['fields']))) !== count($types)) {
+            return false;
+        }
+        return match ($kind) {
+            'test_plan' => in_array('steps', $types, true),
+            'bug_report' => in_array('text', $types, true),
+            'pyramid' => in_array('number', $types, true),
+            'cards' => count($types) >= 2 && count(array_unique($types)) === 1 && $types[0] === 'select',
+        };
     }
 
     /**

@@ -24,6 +24,7 @@
 import Notification from 'core/notification';
 import {mount} from 'filter_testlab/jest/widget';
 import {mount as mountDesign} from 'filter_testlab/design/widget';
+import {mount as mountDocument} from 'filter_testlab/doc/widget';
 
 /**
  * What an input holds.
@@ -56,8 +57,14 @@ export const init = (containerId, readOnly) => {
     const onChange = (value) => {
         input.value = JSON.stringify(value);
     };
-    const shown = config.module === 'design' || config.module === 'coverage'
-        ? mountDesign(container, config, {spec: (config.task || {}).spec, answer: saved(input), readOnly, onChange})
-        : mount(container, config, {files: saved(input), readOnly, onChange});
+    const own = {spec: (config.task || {}).spec, answer: saved(input), readOnly, onChange};
+    let shown;
+    if (config.module === 'document') {
+        shown = mountDocument(container, config, own);
+    } else if (config.module === 'design' || config.module === 'coverage') {
+        shown = mountDesign(container, config, own);
+    } else {
+        shown = mount(container, config, {files: saved(input), readOnly, onChange});
+    }
     shown.catch(Notification.exception);
 };

@@ -415,4 +415,84 @@ final class question_test extends \advanced_testcase {
         $errors = exercise::errors('mutation_kill', json_encode($config), '');
         $this->assertSame('error_module', $errors['config'][0]);
     }
+
+    /**
+     * A document is graded here, without a runner, and the model solution gets the full mark.
+     */
+    public function test_document_grading(): void {
+        $this->resetAfterTest();
+        foreach (exercise::DOC_CHECKS as $check) {
+            $question = self::design_question($check);
+            $this->assertTrue($question->is_document(), $check);
+            $this->assertSame([], exercise::errors($check, $question->config, $question->solution), $check);
+            $quba = \question_engine::make_questions_usage_by_activity('qtype_testlab', \context_system::instance());
+            $quba->set_preferred_behaviour('deferredfeedback');
+            $slot = $quba->add_question($question, 2.0);
+            $quba->start_question($slot);
+            $this->assertSame('deferredfeedback', $quba->get_question_attempt($slot)->get_behaviour_name(), $check);
+            $quba->process_action($slot, $question->get_correct_response());
+            $quba->finish_question($slot);
+            $this->assertEquals(2.0, $quba->get_question_mark($slot), $check);
+        }
+        $question = self::design_question('bug_report');
+        $this->assertSame([0.5, \question_state::$gradedpartial],
+            $question->grade_response(['files' => '{"title": "Shipping is charged at exactly 5000", "severity": "2"}']));
+    }
+
+    /**
+     * The browser gets nothing that holds the answer of a document.
+     */
+    public function test_document_client_config(): void {
+        foreach (exercise::DOC_CHECKS as $check) {
+            $config = self::design_question($check)->get_scenario();
+            $client = json_encode(exercise::client_config($config));
+            $this->assertStringNotContainsString('answer', $client, $check);
+            $this->assertStringNotContainsString('password', $client, $check);
+            $this->assertStringContainsString('label', $client, $check);
+        }
+        // The server copy is the one that still has the answers.
+        $this->assertStringContainsString('answer', json_encode(self::design_question('cards')->get_scenario()));
+    }
+
+    /**
+     * Empty and foreign responses and questions that do not fit their check.
+     */
+    public function test_document_errors(): void {
+        $question = self::design_question('test_plan');
+        $this->assertFalse($question->is_complete_response([]));
+        $this->assertFalse($question->is_complete_response(['files' => '{"steps": ""}']));
+        $this->assertFalse($question->is_complete_response(['files' => '{"steps": 5}']));
+        $this->assertFalse($question->is_complete_response(['files' => '["x"]']));
+        $this->assertTrue($question->is_complete_response(['files' => '{"steps": "Open | Shown"}']));
+        $examples = exercise::examples();
+        $errors = exercise::errors('bug_report', $examples['test_plan'][0], '');
+        $this->assertSame('error_kind', $errors['config'][0]);
+        $errors = exercise::errors('test_plan', $examples['design_table'][0], '');
+        $this->assertSame('error_module', $errors['config'][0]);
+        $errors = exercise::errors('jest_suite', $examples['cards'][0], '');
+        $this->assertSame('error_module', $errors['config'][0]);
+        $errors = exercise::errors('pyramid', $examples['pyramid'][0], '{"unit": "4"}');
+        $this->assertSame('error_solutionfails', $errors['solution'][0]);
+        $errors = exercise::errors('pyramid', $examples['pyramid'][0], '[1]');
+        $this->assertSame('error_solutiondocument', $errors['solution'][0]);
+    }
+
+    /**
+     * The feedback of a document says what is wrong with every field.
+     */
+    public function test_document_feedback(): void {
+        $this->resetAfterTest();
+        $config = self::design_question('test_plan')->get_scenario();
+        $answer = json_decode('{"steps": "Open the login page\nType | works"}');
+        $context = feedback::document_context($config, \qtype_testlab\local\engine\docs::grade($config, $answer));
+        $this->assertFalse($context['full']);
+        $this->assertSame('Score: 0%', $context['score']);
+        $text = implode(' ', array_column($context['lines'], 'text'));
+        $this->assertStringContainsString('Steps: line 1 must be an action', $text);
+        $this->assertStringContainsString('Steps: line 2 has an expected result that cannot be checked', $text);
+        $config = self::design_question('cards')->get_scenario();
+        $context = feedback::document_context($config, \qtype_testlab\local\engine\docs::grade($config, json_decode('{"c1": "0"}')));
+        $this->assertSame('Score: 50%', $context['score']);
+        $this->assertSame([true, false], array_column($context['lines'], 'ok'));
+    }
 }

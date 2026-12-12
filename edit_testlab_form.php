@@ -113,8 +113,8 @@ class qtype_testlab_edit_form extends question_edit_form {
         foreach ($problems as $field => [$key, $a]) {
             $errors[$field] = get_string($key, 'qtype_testlab', s($a));
         }
-        // A design solution is graded by the checks above.
-        if (!$problems && trim($solution) !== '' && !isset(exercise::DESIGN_CHECKS[$check])) {
+        // A design or document solution is graded by the checks above.
+        if (!$problems && trim($solution) !== '' && !exercise::graded_here($check)) {
             $config = schema::parse($raw)['config'];
             // A runner that does not answer does not stop the teacher from saving.
             $result = runner::grade($check, $config, exercise::response_files($config, $solution));

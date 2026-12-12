@@ -24,6 +24,8 @@
 
 $string['cachedef_results'] = 'Results of graded responses';
 $string['check_api_test'] = 'Web service: the student writes API tests, mutated services grade them';
+$string['check_bug_report'] = 'Document: a bug report with required parts and the right kind and severity';
+$string['check_cards'] = 'Document: cards that match terms with their meaning';
 $string['check_coverage'] = 'Coverage: test cases that cover a program';
 $string['check_design_bva'] = 'Test design: equivalence classes and boundary values';
 $string['check_design_pairwise'] = 'Test design: pairs of values';
@@ -32,6 +34,8 @@ $string['check_jest_impl'] = 'The student writes the code, your tests grade it';
 $string['check_jest_suite'] = 'The student writes the tests, mutants grade them';
 $string['check_load_find'] = 'Server load: the student writes performance tests, mutated servers grade them';
 $string['check_mutation_kill'] = 'Test design: test cases that kill mutants';
+$string['check_pyramid'] = 'Document: calculation on the testing pyramid';
+$string['check_test_plan'] = 'Document: a test case or test plan with well formed steps';
 $string['check_web_test'] = 'Web application: the student writes page tests, mutated applications grade them';
 $string['checktype'] = 'What is graded';
 $string['checktype_help'] = 'Tests: the tests of the student must pass on your code and on its equivalent variants, and fail on your mutants.
@@ -40,7 +44,9 @@ Code: the share of your tests that pass on the code of the student. Tests listed
 
 Web service: graded like tests, but the model of the service is the file src/service.js and the mutants change it.
 
-Server load: graded like tests, but the model of the server is the file src/system.js (workers, queue, cache, database) and the mutants change it.';
+Server load: graded like tests, but the model of the server is the file src/system.js (workers, queue, cache, database) and the mutants change it.
+
+Documents: the student fills in a form (a bug report, a test case, numbers, cards); every field is right or wrong and the mark is the share of the right fields. The fields are in task.fields.';
 $string['config'] = 'Exercise (testlab-v1 JSON)';
 $string['config_help'] = 'files: the files under src/ and tests/ (test files end in .test.js or .spec.js).
 
@@ -52,7 +58,9 @@ task.equivalent: correct code written another way, on which the tests must pass 
 
 task.killAtLeast: mutants needed for the full mark (all of them when left out).
 
-task.minBranchCoverage: percent of the branches of src/ the tests must cover.';
+task.minBranchCoverage: percent of the branches of src/ the tests must cover.
+
+task.fields (documents): each has id, label and a type. text: min, any (groups of words, one of each group must appear), forbid. steps: lines written as action | expected result, with min, max, any, forbid, vague. number: answer, tolerance. select: options, answer (the number of the option, from 0).';
 $string['error_change'] = 'This change does not fit its file (find must occur exactly once): {$a}.';
 $string['error_checktype'] = 'Choose what is graded.';
 $string['error_config'] = 'The exercise is not valid: {$a}.';
@@ -64,6 +72,7 @@ $string['error_module'] = 'This check needs a scenario of the module {$a}.';
 $string['error_nomutants'] = 'Add at least one mutant to task.mutants: without one every test would get the full mark.';
 $string['error_solution'] = 'The solution must be a JSON object with the content of these files: {$a}.';
 $string['error_solutiondesign'] = 'The solution must be a JSON object such as {"tests": [{"in": [7], "expect": 0}]}.';
+$string['error_solutiondocument'] = 'The solution must be a JSON object that gives a text for each field, such as {"title": "Shipping is charged", "severity": "1"}.';
 $string['error_solutionfails'] = 'The solution does not get the full mark: {$a}';
 $string['examples'] = 'Examples of test design';
 $string['noresponse'] = 'No response';

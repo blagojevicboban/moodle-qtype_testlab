@@ -24,6 +24,8 @@
 
 $string['cachedef_results'] = 'Rezultati ocenjenih odgovora';
 $string['check_api_test'] = 'Veb servis: učenik piše API testove, ocenjuju ih mutirani servisi';
+$string['check_bug_report'] = 'Dokument: izveštaj o grešci sa obaveznim delovima, pravom vrstom i ozbiljnošću';
+$string['check_cards'] = 'Dokument: kartice koje povezuju pojmove sa značenjem';
 $string['check_coverage'] = 'Pokrivenost: test slučajevi koji pokrivaju program';
 $string['check_design_bva'] = 'Dizajn testova: klase ekvivalencije i granične vrednosti';
 $string['check_design_pairwise'] = 'Dizajn testova: parovi vrednosti';
@@ -32,6 +34,8 @@ $string['check_jest_impl'] = 'Učenik piše kod, ocenjuju ga vaši testovi';
 $string['check_jest_suite'] = 'Učenik piše testove, ocenjuju ih mutanti';
 $string['check_load_find'] = 'Opterećenje servera: učenik piše testove performansi, ocenjuju ih mutirani serveri';
 $string['check_mutation_kill'] = 'Dizajn testova: test slučajevi koji ubijaju mutante';
+$string['check_pyramid'] = 'Dokument: račun na piramidi testiranja';
+$string['check_test_plan'] = 'Dokument: test slučaj ili test plan sa dobro oblikovanim koracima';
 $string['check_web_test'] = 'Veb aplikacija: učenik piše testove stranice, ocenjuju ih mutirane aplikacije';
 $string['checktype'] = 'Šta se ocenjuje';
 $string['checktype_help'] = 'Testovi: testovi učenika moraju da prođu na vašem kodu i njegovim ekvivalentnim varijantama, a da padnu na mutantima.
@@ -40,7 +44,9 @@ Kod: udeo vaših testova koji prolaze na kodu učenika. Testovi navedeni u task.
 
 Veb servis: ocenjuje se kao testovi, ali je model servisa datoteka src/service.js i mutanti nju menjaju.
 
-Opterećenje servera: ocenjuje se kao testovi, ali je model servera datoteka src/system.js (niti, red, keš, baza) i mutanti nju menjaju.';
+Opterećenje servera: ocenjuje se kao testovi, ali je model servera datoteka src/system.js (niti, red, keš, baza) i mutanti nju menjaju.
+
+Dokumenta: učenik popunjava obrazac (izveštaj o grešci, test slučaj, brojeve, kartice); svako polje je tačno ili netačno, a ocena je udeo tačnih polja. Polja su u task.fields.';
 $string['config'] = 'Zadatak (testlab-v1 JSON)';
 $string['config_help'] = 'files: datoteke u src/ i tests/ (datoteke testova se završavaju na .test.js ili .spec.js).
 
@@ -52,7 +58,9 @@ task.equivalent: ispravan kod napisan drugačije, na kome testovi takođe moraju
 
 task.killAtLeast: broj mutanata potreban za sve bodove (svi, ako se izostavi).
 
-task.minBranchCoverage: procenat grana u src/ koje testovi moraju da pokriju.';
+task.minBranchCoverage: procenat grana u src/ koje testovi moraju da pokriju.
+
+task.fields (dokumenta): svako ima id, label i type. text: min, any (grupe reči, iz svake grupe mora da se pojavi jedna), forbid. steps: redovi zapisani kao radnja | očekivani rezultat, sa min, max, any, forbid, vague. number: answer, tolerance. select: options, answer (broj opcije, od 0).';
 $string['error_change'] = 'Ova izmena ne odgovara svojoj datoteci (find se mora javiti tačno jednom): {$a}.';
 $string['error_checktype'] = 'Izaberite šta se ocenjuje.';
 $string['error_config'] = 'Zadatak nije ispravan: {$a}.';
@@ -64,6 +72,7 @@ $string['error_module'] = 'Za ovu proveru treba scenario modula {$a}.';
 $string['error_nomutants'] = 'Dodajte bar jednog mutanta u task.mutants: bez njega bi svaki test dobio sve bodove.';
 $string['error_solution'] = 'Rešenje mora biti JSON objekat sa sadržajem ovih datoteka: {$a}.';
 $string['error_solutiondesign'] = 'Rešenje mora biti JSON objekat, na primer {"tests": [{"in": [7], "expect": 0}]}.';
+$string['error_solutiondocument'] = 'Rešenje mora biti JSON objekat sa tekstom za svako polje, na primer {"title": "Dostava je naplaćena", "severity": "1"}.';
 $string['error_solutionfails'] = 'Rešenje ne dobija sve bodove: {$a}';
 $string['examples'] = 'Primeri dizajna testova';
 $string['noresponse'] = 'Nema odgovora';

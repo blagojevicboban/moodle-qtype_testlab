@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 (2026-12-12)
+
+- New checks `bug_report`, `test_plan`, `pyramid` and `cards`: the student fills in a form, graded on the server without a
+  runner; the mark is the share of the right fields, and the answers stay on the server.
+- The report of a document says what is wrong with every field.
+- Needs `filter_testlab` 0.8.0.
+
 ## 0.7.0 (2026-12-12)
 
 - New check `load_find`: the student writes performance tests of a simulated server; graded on the CodeLab runner as

@@ -23,6 +23,7 @@
  */
 
 use qtype_testlab\local\engine\design;
+use qtype_testlab\local\engine\docs;
 use qtype_testlab\local\exercise;
 use qtype_testlab\local\feedback;
 use qtype_testlab\local\runner;
@@ -77,6 +78,14 @@ class qtype_testlab_renderer extends qtype_renderer {
         $question = $qa->get_question();
         $step = $qa->get_last_step_with_qt_var('files');
         $config = $question->get_scenario();
+        if ($question->is_document()) {
+            $answer = exercise::response_document((string) ($step->get_qt_data()['files'] ?? ''));
+            if ($answer === null) {
+                return '';
+            }
+            $context = feedback::document_context($config, docs::grade($config, $answer));
+            return $this->render_from_template('filter_testlab/designresults', $context);
+        }
         if ($question->is_design()) {
             $answer = exercise::response_design((string) ($step->get_qt_data()['files'] ?? ''));
             if ($answer === null) {
