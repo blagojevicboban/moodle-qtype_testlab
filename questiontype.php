@@ -44,6 +44,54 @@ class qtype_testlab extends question_type {
     }
 
     /**
+     * Writes the fields of a question to Moodle XML.
+     *
+     * @param object $question question data
+     * @param qformat_xml $format XML format
+     * @param mixed $extra unused
+     * @return string
+     */
+    public function export_to_xml($question, qformat_xml $format, $extra = null) {
+        $output = '';
+        foreach (array_slice($this->extra_question_fields(), 1) as $field) {
+            // In a <text> element, as the parser of Moodle drops the white space between two escaped characters.
+            $output .= "    <{$field}>" . trim($format->writetext((string) $question->options->$field)) . "</{$field}>\n";
+        }
+        return $output;
+    }
+
+    /**
+     * Reads a TestLab question from Moodle XML.
+     *
+     * The base class also looks for a list of answers, which this type does not have.
+     *
+     * @param array $data parsed XML of one question
+     * @param object|null $question unused
+     * @param qformat_xml $format XML format
+     * @param mixed $extra unused
+     * @return object|false question form data, or false when the XML is of another type
+     */
+    public function import_from_xml($data, $question, qformat_xml $format, $extra = null) {
+        if (($data['@']['type'] ?? '') !== $this->name()) {
+            return false;
+        }
+        $question = $format->import_headers($data);
+        $question->qtype = $this->name();
+        foreach (array_slice($this->extra_question_fields(), 1) as $field) {
+            // A field that the file does not have keeps the default of the database.
+            $value = $format->getpath($data, ['#', $field, 0, '#'], null);
+            if (is_array($value)) {
+                // Earlier versions wrote the value without the <text> element.
+                $value = $format->getpath($value, ['text', 0, '#'], '');
+            }
+            if ($value !== null) {
+                $question->$field = $value;
+            }
+        }
+        return $question;
+    }
+
+    /**
      * There is no single right answer to show in the response analysis.
      *
      * @param stdClass $questiondata
