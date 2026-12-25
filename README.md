@@ -1,5 +1,7 @@
 # TestLab question type (qtype_testlab)
 
+**Website:** [TestLab on CodeLab Edu](https://codelabedu.com/software-testing-lab-moodle) · [playground](https://codelabedu.com/play-testlab) · [free question packs](https://codelabedu.com/packs)
+
 Quiz questions about software testing, checked on the server by running the same engine as
 [filter_testlab](https://github.com/blagojevicboban/moodle-filter_testlab) in PHP.
 
