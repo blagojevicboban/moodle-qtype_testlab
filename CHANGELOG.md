@@ -4,7 +4,7 @@
 
 - MC/DC coverage criterion (`mcdc`) in the PHP twin engine (`tl`, `coverage`, `design`, `feedback`), verified against the shared golden vectors.
 - One-click preset loader in the question editing form (`Load from preset`) covering all 39 built-in TestLab exercises.
-- Requires `filter_testlab` 1.1.0 (`2026123000`).
+- Requires `filter_testlab` 1.1.0 (`2026123001`).
 
 ## 1.0.1 (2026-12-25)
 

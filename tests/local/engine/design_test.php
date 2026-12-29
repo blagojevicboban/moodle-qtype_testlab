@@ -125,4 +125,18 @@ final class design_test extends \basic_testcase {
             $this->assertEquals($expected, $result, $case->name);
         }
     }
+
+    /**
+     * Every different evaluation of a decision is kept once, however long a loop runs.
+     */
+    public function test_evaluations_are_kept_once(): void {
+        $source = "fn f(n) {\n    let i = 0;\n    while (i < n) {\n        i = i + 1;\n        if (i < 0) {\n"
+            . "            return 1;\n        }\n    }\n    return i;\n}";
+        $analysis = coverage::analyse(tl::parse($source)['program']);
+        $hits = [];
+        $evals = [];
+        $this->assertSame('1000', tl::run($analysis['program'], [1000], $hits, $evals));
+        $this->assertCount(3, $evals);
+        $this->assertSame(['m0'], coverage::mcdc_hits($analysis['items']['mcdc'], $evals));
+    }
 }

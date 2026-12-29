@@ -21,7 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {getStrings} from 'core/str';
+import {getString, getStrings} from 'core/str';
 import Notification from 'core/notification';
 import {PRESETS, presetById, presetStringKey} from 'filter_testlab/presets';
 
@@ -64,6 +64,21 @@ const checkTypeFor = (cfg) => {
 };
 
 /**
+ * The scenario of a ready exercise with the text of its task, which is a string of the filter: without it the question
+ * would not say what the student has to do.
+ *
+ * @param {Object} cfg
+ * @returns {Promise<Object>}
+ */
+const withTask = async(cfg) => {
+    if (!['design', 'coverage', 'document'].includes(cfg.module) || cfg.task.spec) {
+        return cfg;
+    }
+    const spec = await getString(`${presetStringKey(cfg.preset)}_spec`, 'filter_testlab');
+    return {...cfg, task: {...cfg.task, spec}};
+};
+
+/**
  * Populate the preset selector and wire the Load button on the question edit form.
  */
 export const init = async() => {
@@ -89,7 +104,7 @@ export const init = async() => {
         Notification.exception(error);
         return;
     }
-    button.addEventListener('click', () => {
+    const load = async() => {
         const id = select.value;
         if (!id) {
             return;
@@ -99,6 +114,10 @@ export const init = async() => {
             return;
         }
         checkField.value = checkTypeFor(cfg);
-        configField.value = JSON.stringify(cfg, null, 4);
+        configField.value = JSON.stringify(await withTask(cfg), null, 4);
+        [checkField, configField].forEach((field) => field.dispatchEvent(new Event('change', {bubbles: true})));
+    };
+    button.addEventListener('click', () => {
+        load().catch(Notification.exception);
     });
 };

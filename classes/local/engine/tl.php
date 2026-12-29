@@ -115,7 +115,7 @@ class tl {
      * @param int[] $args one signed 32-bit integer for every parameter
      * @param array|null $hits when an array, gets the keys of what the run covers as its keys; the program must then
      *     come from coverage::analyse()
-     * @param array|null $evals when an array, receives per-decision condition evaluations for MC/DC
+     * @param array|null $evals when an array, receives the different evaluations of each decision for MC/DC, each one once
      * @return string the outcome: the value in JSON, or error:code
      */
     public static function run(array $program, array $args, ?array &$hits = null, ?array &$evals = null): string {
@@ -634,7 +634,8 @@ class tl {
         try {
             $yes = self::int($this->evaluate($node['cond'], $scope));
             $conds = array_pop($this->condstack);
-            $this->evals[] = ['s' => $node['s'], 'out' => (bool) $yes, 'conds' => $conds];
+            $key = $node['s'] . ':' . (int) (bool) $yes . ':' . json_encode($conds, JSON_FORCE_OBJECT);
+            $this->evals[$key] ??= ['s' => $node['s'], 'out' => (bool) $yes, 'conds' => $conds];
             return $yes;
         } catch (\Throwable $e) {
             array_pop($this->condstack);
