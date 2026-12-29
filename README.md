@@ -5,7 +5,8 @@
 Quiz questions about software testing, checked on the server by running the same engine as
 [filter_testlab](https://github.com/blagojevicboban/moodle-filter_testlab) in PHP.
 
-**Status: 1.0.0 stable.** Checks of JavaScript unit testing, web service, web application and server load testing, and five of test design and coverage.
+**Status: 1.1.0 stable.** Checks of JavaScript unit testing, web service, web application and server load testing, five
+of test design and coverage (including MC/DC), and four of QA documents.
 
 | Check | The student writes | The mark |
 |---|---|---|
@@ -22,8 +23,12 @@ Quiz questions about software testing, checked on the server by running the same
 | `design_pairwise` | combinations of values | share of pairs of values covered |
 | `mutation_kill` | test cases (inputs and expected results) | share of the mutants of your program they kill |
 | `coverage` | test cases (inputs) | share of what the criterion needs that they cover: statements, branches, conditions, paths or definition-use pairs |
+| `test_plan` | test case / test plan form | share of fields that pass the format and content rules |
+| `bug_report` | bug report form | share of required bug report fields that pass the rules |
+| `pyramid` | testing pyramid numbers | share of numbers within the allowed tolerance |
+| `cards` | term-to-definition matching | share of correctly matched cards |
 
-Test design and coverage are graded in PHP and need no server.
+Test design, coverage and document checks are graded in PHP and need no server.
 
 ## Grading server
 

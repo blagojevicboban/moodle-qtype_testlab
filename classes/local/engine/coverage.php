@@ -33,7 +33,7 @@ namespace qtype_testlab\local\engine;
  */
 class coverage {
     /** The criteria, from the weakest. */
-    public const CRITERIA = ['statements', 'branches', 'conditions', 'paths', 'defuse'];
+    public const CRITERIA = ['statements', 'branches', 'conditions', 'mcdc', 'paths', 'defuse'];
 
     /** Most paths of a program for which path coverage can be measured. */
     public const MAX_PATHS = 64;
@@ -134,12 +134,72 @@ class coverage {
             'statements' => array_map(fn($s) => ['key' => 's' . $s['s'], 'line' => $s['line']], $found->statements),
             'branches' => $both($found->decisions, 's', 'b'),
             'conditions' => $both($found->conditions, 'c', 'k'),
+            'mcdc' => array_map(fn($c) => [
+                'key' => 'm' . $c['c'],
+                'c' => $c['c'],
+                's' => $c['s'],
+                'line' => $c['line'],
+                'text' => $c['text'],
+            ], $found->conditions),
             'paths' => $found->many ? null : array_map(fn($path) => [
                 'key' => 'p' . self::path_key($path),
                 'steps' => array_map(fn($step) => ['line' => $step['line'], 'value' => $step['value']], $path),
             ], $found->paths),
             'defuse' => array_map(fn($p) => ['key' => "d{$p['name']}:{$p['def']}:{$p['use']}"] + $p, $pairs),
         ]];
+    }
+
+    /**
+     * Whether two evaluations of the same decision form a short-circuit MC/DC independence pair for condition c.
+     *
+     * @param array $a
+     * @param array $b
+     * @param int $c
+     * @return bool
+     */
+    private static function is_mcdc_pair(array $a, array $b, int $c): bool {
+        if (
+            $a['out'] === $b['out'] || !array_key_exists($c, $a['conds']) || !array_key_exists($c, $b['conds'])
+            || $a['conds'][$c] === $b['conds'][$c]
+        ) {
+            return false;
+        }
+        foreach ($a['conds'] as $k => $val) {
+            if ((int) $k !== $c && array_key_exists($k, $b['conds']) && $b['conds'][$k] !== $val) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Keys of MC/DC items satisfied by the recorded decision evaluations.
+     *
+     * @param array[] $items from analyse()['items']['mcdc']
+     * @param array[] $evals recorded by tl::run()
+     * @return string[]
+     */
+    public static function mcdc_hits(array $items, array $evals): array {
+        $bydecision = [];
+        foreach ($evals as $ev) {
+            $bydecision[$ev['s']][] = $ev;
+        }
+        $covered = [];
+        foreach ($items as $item) {
+            $list = $bydecision[$item['s']] ?? [];
+            $n = count($list);
+            $matched = false;
+            for ($i = 0; $i < $n && !$matched; $i++) {
+                for ($j = $i + 1; $j < $n; $j++) {
+                    if (self::is_mcdc_pair($list[$i], $list[$j], $item['c'])) {
+                        $covered[] = $item['key'];
+                        $matched = true;
+                        break;
+                    }
+                }
+            }
+        }
+        return $covered;
     }
 
     /**
@@ -156,17 +216,18 @@ class coverage {
      * Number the conditions of a decision: the operands of and, or and not are conditions of their own.
      *
      * @param array $node
+     * @param int $s decision statement id
      * @return array
      */
-    private function mark(array $node): array {
+    private function mark(array $node, int $s): array {
         if ($node['t'] === 'bin' && ($node['op'] === '&&' || $node['op'] === '||')) {
-            $node['left'] = $this->mark($node['left']);
-            $node['right'] = $this->mark($node['right']);
+            $node['left'] = $this->mark($node['left'], $s);
+            $node['right'] = $this->mark($node['right'], $s);
         } else if ($node['t'] === 'not') {
-            $node['of'] = $this->mark($node['of']);
+            $node['of'] = $this->mark($node['of'], $s);
         } else if ($node['t'] !== 'num') {
             $c = count($this->conditions);
-            $this->conditions[] = ['c' => $c, 'line' => $node['line'], 'text' => self::unparse($node)];
+            $this->conditions[] = ['c' => $c, 's' => $s, 'line' => $node['line'], 'text' => self::unparse($node)];
             $node['c'] = $c;
         }
         return $node;
@@ -186,7 +247,7 @@ class coverage {
             $node['s'] = $s;
             if ($node['t'] === 'if' || $node['t'] === 'while') {
                 $this->decisions[] = ['s' => $s, 'line' => $node['line']];
-                $node['cond'] = $this->mark($node['cond']);
+                $node['cond'] = $this->mark($node['cond'], $s);
                 if ($node['t'] === 'while') {
                     $node['body'] = $this->block($node['body']);
                 } else {

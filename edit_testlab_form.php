@@ -69,11 +69,26 @@ class qtype_testlab_edit_form extends question_edit_form {
      * @param MoodleQuickForm $mform
      */
     protected function definition_inner($mform) {
+        global $PAGE;
         $mform->addElement('header', 'testlabheader', get_string('testlabheader', 'qtype_testlab'));
         $mform->setExpanded('testlabheader');
         if (!runner::is_configured()) {
             $mform->addElement('static', 'norunner', '', get_string('norunner', 'qtype_testlab'));
         }
+        $loader = html_writer::start_div('d-flex flex-wrap align-items-center gap-2');
+        $loader .= html_writer::tag(
+            'select',
+            html_writer::tag('option', get_string('presetload_choose', 'qtype_testlab'), ['value' => '']),
+            ['id' => 'qtype-testlab-preset-select', 'class' => 'custom-select form-select w-auto']
+        );
+        $loader .= html_writer::tag(
+            'button',
+            get_string('presetload_btn', 'qtype_testlab'),
+            ['type' => 'button', 'id' => 'qtype-testlab-preset-load', 'class' => 'btn btn-secondary btn-sm']
+        );
+        $loader .= html_writer::end_div();
+        $mform->addElement('static', 'presetload', get_string('presetload', 'qtype_testlab'), $loader);
+        $PAGE->requires->js_call_amd('qtype_testlab/editform', 'init');
         $checks = [];
         foreach (exercise::CHECKS as $check) {
             $checks[$check] = get_string('check_' . $check, 'qtype_testlab');

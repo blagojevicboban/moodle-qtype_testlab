@@ -202,12 +202,16 @@ class design {
         $max = (int) ($task->maxTests ?? self::MAX_ROWS);
         $tests = self::check_tests($config, null, $response['tests'] ?? null, $max);
         $hits = [];
+        $evals = [];
         foreach ($tests as &$test) {
             if ($test['status'] === 'ok') {
-                $test['actual'] = tl::run($analysis['program'], $test['args'], $hits);
+                $test['actual'] = tl::run($analysis['program'], $test['args'], $hits, $evals);
             }
         }
         unset($test);
+        foreach (coverage::mcdc_hits($items['mcdc'], $evals) as $key) {
+            $hits[$key] = true;
+        }
         $count = fn($name) => count(array_filter($items[$name], fn($item) => isset($hits[$item['key']])));
         $criterion = $task->criterion;
         $total = count($items[$criterion]);

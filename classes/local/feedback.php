@@ -165,6 +165,11 @@ class feedback {
                         'design_miss_condition_' . $value,
                         ['line' => $item['line'], 'text' => $item['text']]
                     ),
+                    'mcdc' => $add(
+                        false,
+                        'design_miss_mcdc',
+                        ['line' => $item['line'], 'text' => $item['text']]
+                    ),
                     'paths' => $add(false, 'design_miss_path', ['path' => self::path($item['steps'])]),
                     'defuse' => $add(
                         false,

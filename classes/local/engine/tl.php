@@ -75,6 +75,12 @@ class tl {
     /** @var array|null Keys of what the run covers, null when it is not asked for. */
     private ?array $hits = null;
 
+    /** @var array|null Per-decision condition evaluations for MC/DC, null when not asked for. */
+    private ?array $evals = null;
+
+    /** @var array[] Stack of condition maps for nested decision evaluations. */
+    private array $condstack = [];
+
     /** @var array The line that last set each variable of the running call. */
     private array $defs = [];
 
@@ -109,11 +115,13 @@ class tl {
      * @param int[] $args one signed 32-bit integer for every parameter
      * @param array|null $hits when an array, gets the keys of what the run covers as its keys; the program must then
      *     come from coverage::analyse()
+     * @param array|null $evals when an array, receives per-decision condition evaluations for MC/DC
      * @return string the outcome: the value in JSON, or error:code
      */
-    public static function run(array $program, array $args, ?array &$hits = null): string {
+    public static function run(array $program, array $args, ?array &$hits = null, ?array &$evals = null): string {
         $machine = new self();
         $machine->hits = $hits;
+        $machine->evals = $evals;
         $machine->functions = array_column($program, null, 'name');
         try {
             if (count($args) !== count($program[0]['params'])) {
@@ -127,6 +135,7 @@ class tl {
             $result = 'error:' . $e->tlcode;
         }
         $hits = $machine->hits;
+        $evals = $machine->evals;
         return $result;
     }
 
@@ -602,8 +611,35 @@ class tl {
         $value = $this->compute($node, $scope);
         if (isset($node['c']) && is_int($value)) {
             $this->hit('k' . $node['c'] . ($value ? 'T' : 'F'));
+            $depth = count($this->condstack);
+            if ($depth > 0) {
+                $this->condstack[$depth - 1][$node['c']] = (bool) $value;
+            }
         }
         return $value;
+    }
+
+    /**
+     * Evaluate a decision condition and record its atomic condition values when MC/DC is requested.
+     *
+     * @param array $node if or while
+     * @param array $scope
+     * @return int
+     */
+    private function eval_decision(array $node, array &$scope): int {
+        if ($this->evals === null) {
+            return self::int($this->evaluate($node['cond'], $scope));
+        }
+        $this->condstack[] = [];
+        try {
+            $yes = self::int($this->evaluate($node['cond'], $scope));
+            $conds = array_pop($this->condstack);
+            $this->evals[] = ['s' => $node['s'], 'out' => (bool) $yes, 'conds' => $conds];
+            return $yes;
+        } catch (\Throwable $e) {
+            array_pop($this->condstack);
+            throw $e;
+        }
     }
 
     /**
@@ -734,14 +770,14 @@ class tl {
                 $this->assign($node, $scope, $items);
                 break;
             case 'if':
-                $yes = self::int($this->evaluate($node['cond'], $scope));
+                $yes = $this->eval_decision($node, $scope);
                 $this->decide($node, $yes);
                 if ($yes) {
                     return $this->statements($node['then'], $scope);
                 }
                 return $node['other'] !== null ? $this->statements($node['other'], $scope) : null;
             default:
-                $yes = self::int($this->evaluate($node['cond'], $scope));
+                $yes = $this->eval_decision($node, $scope);
                 $this->decide($node, $yes);
                 $rounds = 0;
                 while ($yes) {
@@ -750,7 +786,7 @@ class tl {
                         return $result;
                     }
                     $this->tick();
-                    $yes = self::int($this->evaluate($node['cond'], $scope));
+                    $yes = $this->eval_decision($node, $scope);
                     if ($this->hits !== null) {
                         $this->hit('b' . $node['s'] . ($yes ? 'T' : 'F'));
                     }
