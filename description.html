@@ -10,14 +10,21 @@
   <p><strong>What it does</strong></p>
   <ul>
     <li><strong>Fourteen checks:</strong> test design, coverage, mutants and test documents are graded on your Moodle server with the same engine as the browser.</li>
-    <li><strong>Runner checks:</strong> unit, web service, web application and load tests are graded on a CodeLab runner against broken versions of the code (mutants); without a runner the question is practice without a mark.</li>
+    <li><strong>Runner checks:</strong> unit, web service, web application and load tests are graded on a CodeLab runner, a free server program you install yourself, against broken versions of the code (mutants); without a runner the question is practice without a mark.</li>
     <li>Partial credit, feedback for every check, backup and restore, privacy provider.</li>
   </ul>
   <p>Needs TestLab Viewer (filter_testlab) and TestLab for TinyMCE (tiny_testlab).</p>
-  <p><strong>What's new in 1.1.0</strong></p>
+  <p><strong>The CodeLab runner (optional external service)</strong></p>
   <ul>
-    <li><strong>MC/DC coverage:</strong> the PHP coverage engine now grades Modified Condition/Decision Coverage (MC/DC) identically to the browser.</li>
-    <li><strong>Preset loader:</strong> teachers can load any of the 39 ready TestLab exercises directly into the question form with one click.</li>
+    <li><strong>When it is needed:</strong> only to grade unit, web service, web application and load tests automatically. Test design, coverage and document checks are graded in Moodle and need nothing else.</li>
+    <li><strong>How to get it:</strong> you install it on a Linux server of your own from <a href="https://github.com/blagojevicboban/codelab-runner" target="_blank" rel="noreferrer noopener">github.com/blagojevicboban/codelab-runner</a>, then enter its address and secret in the settings of the plugin.</li>
+    <li><strong>What it costs:</strong> nothing. It is free and open source (GPLv3), by the author of this plugin, with no account or subscription; you only provide the server.</li>
+    <li><strong>What is sent:</strong> the files the student wrote, the exercise with its tests, and a short identifier of the site made from its address. The name and the account of the student are not sent. Without a runner nothing leaves Moodle.</li>
+  </ul>
+  <p><strong>What's new in 1.1.1</strong></p>
+  <ul>
+    <li><strong>Privacy:</strong> the plugin declares in the Moodle privacy registry what is sent to the CodeLab runner.</li>
+    <li><strong>Clear requirements:</strong> this page now says how to get a runner, what it costs and what is sent to it.</li>
   </ul>
   <p><strong>The TestLab plugins</strong></p>
   <ul>

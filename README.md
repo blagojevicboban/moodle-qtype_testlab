@@ -37,6 +37,11 @@ network). Set its address and secret in *Site administration > Plugins > Questio
 is installed they are filled from it. Without a runner students can still run the tests in the browser, and the teacher
 grades. When the runner does not answer, the response is left for manual grading.
 
+The runner is optional, free and open source (GPLv3): you install it on a Linux server of your own, with no account or
+subscription. For grading, the plugin sends it the files the student wrote, the exercise with its tests and a short
+identifier of the site made from its address; the name and the account of the student are not sent. Without a runner
+nothing leaves Moodle.
+
 Needs `filter_testlab`. Moodle 4.5 to 5.3, 64-bit PHP 8.2 or later. Put the plugin in `question/type/testlab`.
 
 License: GNU GPL v3 or later.

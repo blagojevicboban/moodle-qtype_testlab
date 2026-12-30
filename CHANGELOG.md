@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (2026-12-30)
+
+- Privacy: the plugin now declares in the Moodle privacy registry that the files of an answer and a short identifier of the site are sent to the CodeLab runner, when the administrator has set one up.
+- README and description: how to get a runner, what it costs and what is sent to it.
+
 ## 1.1.0 (2026-12-30)
 
 - MC/DC coverage criterion (`mcdc`) in the PHP twin engine (`tl`, `coverage`, `design`, `feedback`), verified against the shared golden vectors.

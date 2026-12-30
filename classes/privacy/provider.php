@@ -24,20 +24,30 @@
 
 namespace qtype_testlab\privacy;
 
+use core_privacy\local\metadata\collection;
+
 /**
- * Privacy provider: the TestLab question type stores no personal data.
+ * Privacy provider: the answers are kept by the question engine of Moodle; when a CodeLab runner is set up, the files of
+ * an answer are sent to it for grading.
  *
  * @package    qtype_testlab
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements \core_privacy\local\metadata\null_provider {
+class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\data_provider {
     /**
-     * Reason string.
+     * What is sent to the CodeLab runner of the administrator.
      *
-     * @return string
+     * @param collection $collection
+     * @return collection
      */
-    public static function get_reason(): string {
-        return 'privacy:metadata';
+    public static function get_metadata(collection $collection): collection {
+        $collection->add_external_location_link('runner', [
+            'files' => 'privacy:metadata:runner:files',
+            'site' => 'privacy:metadata:runner:site',
+        ], 'privacy:metadata:runner');
+        return $collection;
     }
 }
