@@ -11,6 +11,7 @@
         <FIELD NAME="checktype" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="jest_suite" SEQUENCE="false"/>
         <FIELD NAME="config" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="testlab-v1 JSON"/>
         <FIELD NAME="solution" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON of the files of the model solution"/>
+        <FIELD NAME="aihints" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="May students ask the Lab Tutor for hints on this question"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

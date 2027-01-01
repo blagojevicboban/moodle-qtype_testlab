@@ -22,6 +22,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['aihints'] = 'Lab Tutor hints';
+$string['aihints_desc'] = 'Allow students to ask Lab Tutor for progressive hints on this question';
+$string['aihints_help'] = 'When enabled and the optional Lab Tutor plugin (local_labtutor) is active on the site, students may ask for progressive hints without seeing the solution.';
 $string['cachedef_results'] = 'Results of graded responses';
 $string['check_api_test'] = 'Web service: the student writes API tests, mutated services grade them';
 $string['check_bug_report'] = 'Document: a bug report with required parts and the right kind and severity';

@@ -53,6 +53,9 @@ class qtype_testlab_question extends question_graded_automatically {
     /** @var string JSON of the files of the model solution, may be empty. */
     public $solution = '';
 
+    /** @var int|bool May students ask the Lab Tutor for hints on this question. */
+    public $aihints = 0;
+
     /**
      * The scenario, or an empty one when the stored text is not valid.
      *

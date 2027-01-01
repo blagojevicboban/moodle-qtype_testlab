@@ -22,6 +22,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['aihints'] = 'Lab Tutor nagoveštaji';
+$string['aihints_desc'] = 'Dozvoli učenicima da traže postepene nagoveštaje od Lab Tutora na ovom pitanju';
+$string['aihints_help'] = 'Kada je uključeno i opcioni plugin Lab Tutor (local_labtutor) je aktivan na sajtu, učenici mogu tražiti postepene nagoveštaje bez gotovog rešenja.';
 $string['cachedef_results'] = 'Rezultati ocenjenih odgovora';
 $string['check_api_test'] = 'Veb servis: učenik piše API testove, ocenjuju ih mutirani servisi';
 $string['check_bug_report'] = 'Dokument: izveštaj o grešci sa obaveznim delovima, pravom vrstom i ozbiljnošću';

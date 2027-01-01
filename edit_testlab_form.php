@@ -110,6 +110,15 @@ class qtype_testlab_edit_form extends question_edit_form {
         $mform->addElement('textarea', 'solution', get_string('solution', 'qtype_testlab'), $options);
         $mform->setType('solution', PARAM_RAW);
         $mform->addHelpButton('solution', 'solution', 'qtype_testlab');
+
+        $mform->addElement(
+            'advcheckbox',
+            'aihints',
+            get_string('aihints', 'qtype_testlab'),
+            get_string('aihints_desc', 'qtype_testlab')
+        );
+        $mform->addHelpButton('aihints', 'aihints', 'qtype_testlab');
+        $mform->setDefault('aihints', 0);
     }
 
     /**

@@ -41,7 +41,7 @@ class backup_qtype_testlab_plugin extends backup_qtype_plugin {
         $pluginwrapper = new backup_nested_element($this->get_recommended_name());
         $plugin->add_child($pluginwrapper);
 
-        $testlab = new backup_nested_element('testlab', ['id'], ['checktype', 'config', 'solution']);
+        $testlab = new backup_nested_element('testlab', ['id'], ['checktype', 'config', 'solution', 'aihints']);
         $pluginwrapper->add_child($testlab);
 
         $testlab->set_source_table('qtype_testlab_options', ['questionid' => backup::VAR_PARENTID]);

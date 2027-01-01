@@ -24,6 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aihints'] = 'Wskazówki Lab Tutor';
+$string['aihints_desc'] = 'Pozwól studentom prosić Lab Tutor o stopniowe wskazówki w tym pytaniu';
+$string['aihints_help'] = 'Po włączeniu i gdy opcjonalna wtyczka Lab Tutor (local_labtutor) jest aktywna w witrynie, studenci mogą prosić o stopniowe wskazówki bez oglądania rozwiązania.';
 $string['cachedef_results'] = 'Wyniki ocenionych odpowiedzi';
 $string['check_api_test'] = 'Usługa sieciowa: student pisze testy API, zmutowane usługi je oceniają';
 $string['check_bug_report'] = 'Dokument: zgłoszenie błędu z wymaganymi częściami oraz właściwym rodzajem i wagą';

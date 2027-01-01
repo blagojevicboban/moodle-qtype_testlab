@@ -40,5 +40,15 @@ function xmldb_qtype_testlab_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026121101, 'qtype', 'testlab');
     }
+
+    if ($oldversion < 2027010101) {
+        $table = new xmldb_table('qtype_testlab_options');
+        $field = new xmldb_field('aihints', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0', 'solution');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2027010101, 'qtype', 'testlab');
+    }
+
     return true;
 }

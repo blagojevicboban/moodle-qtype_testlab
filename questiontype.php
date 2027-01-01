@@ -40,7 +40,7 @@ class qtype_testlab extends question_type {
      * @return array
      */
     public function extra_question_fields(): array {
-        return ['qtype_testlab_options', 'checktype', 'config', 'solution'];
+        return ['qtype_testlab_options', 'checktype', 'config', 'solution', 'aihints'];
     }
 
     /**

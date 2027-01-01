@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 (2027-01-01)
+
+- New option *Lab Tutor hints* of a question: with the plugin `local_labtutor` 0.8.0 or later installed and switched on, students can ask for hints on that question, also in a quiz. Off by default. The option is kept in Moodle XML and in backups.
+
 ## 1.1.1 (2026-12-30)
 
 - Privacy: the plugin now declares in the Moodle privacy registry that the files of an answer and a short identifier of the site are sent to the CodeLab runner, when the administrator has set one up.

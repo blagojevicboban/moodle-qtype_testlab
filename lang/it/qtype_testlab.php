@@ -24,6 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aihints'] = 'Suggerimenti Lab Tutor';
+$string['aihints_desc'] = 'Consenti agli studenti di chiedere suggerimenti progressivi a Lab Tutor per questa domanda';
+$string['aihints_help'] = 'Quando è attivo e il plugin facoltativo Lab Tutor (local_labtutor) è abilitato sul sito, gli studenti possono chiedere suggerimenti progressivi senza vedere la soluzione.';
 $string['cachedef_results'] = 'Risultati delle risposte valutate';
 $string['check_api_test'] = 'Servizio web: lo studente scrive test API, i servizi mutati li valutano';
 $string['check_bug_report'] = 'Documento: segnalazione di bug con le parti richieste e il tipo e la gravità corretti';
